@@ -20,13 +20,13 @@ export default function Settings() {
       return;
     }
     set((s) => ({ ...s, settings: { ...s.settings, vapiKey: vapiKey.trim(), vapiAssistant: vapiAssistant.trim() } }));
-    toast("Vapi public settings saved to LocalStorage (public values only).");
+    toast("Public AI voice settings saved in this browser (public values only).");
   }
 
   function clearVapi() {
     setVapiKey(""); setVapiAssistant("");
     set((s) => ({ ...s, settings: { ...s.settings, vapiKey: "", vapiAssistant: "" } }));
-    toast("Vapi settings cleared. Simulated mode is active.", "info");
+    toast("AI voice settings cleared. Simulated mode is active.", "info");
   }
 
   function toggleArea(a: string) {
@@ -69,7 +69,7 @@ export default function Settings() {
   }
 
   async function doReset() {
-    if (!(await confirm("Reset ALL demo data to the sample dataset? Your local edits will be lost. Saved Vapi public settings are kept."))) return;
+    if (!(await confirm("Reset ALL demo data to the sample dataset? Your local edits will be lost. Saved AI voice public settings are kept."))) return;
     const seed = buildSeed();
     set(() => ({ ...seed, settings: state.settings }));
     toast("Demo data reset to sample dataset.");
@@ -91,7 +91,7 @@ export default function Settings() {
         <table className="w-full text-sm">
           <thead><tr><th className="th">Integration</th><th className="th">Status</th><th className="th">What it means</th></tr></thead>
           <tbody>
-            <tr><td className="td font-semibold">Vapi AI voice (Web SDK)</td><td className="td">{configured ? <Badge tone="green">LIVE (when started)</Badge> : <Badge tone="gray">NOT CONNECTED</Badge>}</td><td className="td text-xs">{configured ? "Public key + Assistant ID saved. Real calls start only when the visitor presses Start Live Vapi Call." : "Add public key + assistant ID to enable live calls. Simulated conversation mode remains available."}</td></tr>
+            <tr><td className="td font-semibold">AI voice (live web calls)</td><td className="td">{configured ? <Badge tone="green">LIVE (when started)</Badge> : <Badge tone="gray">NOT CONNECTED</Badge>}</td><td className="td text-xs">{configured ? "Public key + Assistant ID saved. Real calls start only when the visitor presses Start Live Vapi Call." : "Add public key + assistant ID to enable live calls. Simulated conversation mode remains available."}</td></tr>
             <tr><td className="td font-semibold">Maidily booking & customer system</td><td className="td"><Badge tone="amber">SIMULATED</Badge></td><td className="td text-xs">Mock service only. Requires secure backend configuration and authorized credentials.</td></tr>
             <tr><td className="td font-semibold">Google Local Services Ads</td><td className="td"><Badge tone="amber">SIMULATED</Badge></td><td className="td text-xs">Sample campaign data. Live campaigns NOT connected. Requires secure backend configuration.</td></tr>
             <tr><td className="td font-semibold">Google Business Profile</td><td className="td"><Badge tone="amber">SIMULATED</Badge></td><td className="td text-xs">Demo profile and posts. Nothing is published to Google. Requires secure backend configuration.</td></tr>
@@ -104,19 +104,19 @@ export default function Settings() {
 
       <div className="grid lg:grid-cols-2 gap-4 mb-4">
         <Card>
-          <h3 className="font-bold mb-2 flex items-center gap-2"><KeyRound size={16} /> Vapi Configuration (public only)</h3>
+          <h3 className="font-bold mb-2 flex items-center gap-2"><KeyRound size={16} /> AI voice configuration (public values only)</h3>
           <div className="space-y-3">
-            <Field label="Vapi public API key"><input className="input" type="password" value={vapiKey} onChange={(e) => setVapiKey(e.target.value)} placeholder="Public key (browser-safe)" /></Field>
-            <Field label="Vapi assistant ID"><input className="input" value={vapiAssistant} onChange={(e) => setVapiAssistant(e.target.value)} placeholder="Web assistant ID" /></Field>
+            <Field label="Public API key"><input className="input" type="password" value={vapiKey} onChange={(e) => setVapiKey(e.target.value)} placeholder="Public key (browser-safe)" /></Field>
+            <Field label="Assistant ID"><input className="input" value={vapiAssistant} onChange={(e) => setVapiAssistant(e.target.value)} placeholder="Web assistant ID" /></Field>
             <div className="flex gap-2"><button className="btn btn-primary" onClick={saveVapi}>Save public settings</button><button className="btn btn-outline" onClick={clearVapi}><Power size={14} /> Clear</button></div>
-            <SimNote>Only the public key and assistant ID are stored, in the browser. Private provider secrets must never be entered here — they require secure backend configuration. Optional voice provider configuration is managed in the Vapi dashboard.</SimNote>
+            <SimNote>Only the public key and assistant ID are stored, in the browser. Private provider secrets must never be entered here — they require secure backend configuration. Voice agent configuration is managed by the administrator in the voice platform dashboard.</SimNote>
           </div>
         </Card>
         <Card>
           <h3 className="font-bold mb-2 flex items-center gap-2"><ShieldCheck size={16} /> Security Notes</h3>
           <ul className="text-sm space-y-1 list-disc pl-5 text-slate-600">
             <li>No private API keys, tokens or secrets are stored in LocalStorage or committed to Git.</li>
-            <li>Vapi is loaded only when a real call is attempted.</li>
+            <li>The voice library is loaded only when a live call is attempted.</li>
             <li>Microphone permission is requested only for live calls.</li>
             <li>Call recordings, if enabled through a voice provider, require consent notices and private storage.</li>
           </ul>
@@ -137,7 +137,7 @@ export default function Settings() {
       <Card className="mb-4">
         <h3 className="font-bold mb-2">AI Receptionist System Prompt (reference)</h3>
         <pre className="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 whitespace-pre-wrap max-h-56 overflow-y-auto">{AI_SYSTEM_PROMPT}</pre>
-        <p className="text-xs text-slate-500 mt-2">Use this as the instruction set for the Vapi Web assistant. Contact: {BUSINESS.phone} · {BUSINESS.email}.</p>
+        <p className="text-xs text-slate-500 mt-2">Use this as the instruction set for the AI voice assistant. Contact: {BUSINESS.phone} · {BUSINESS.email}.</p>
       </Card>
 
       <Card>

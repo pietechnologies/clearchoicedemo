@@ -25,9 +25,6 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
   const [outcome, setOutcome] = useState("");
   const [micOn, setMicOn] = useState(false);
   const [scenario, setScenario] = useState<string | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
-  const [vapiKey, setVapiKey] = useState(state.settings.vapiKey);
-  const [vapiAssistant, setVapiAssistant] = useState(state.settings.vapiAssistant);
   const [liveMode, setLiveMode] = useState(false);
   const vapiRef = useRef<any>(null);
   const timerRef = useRef<any>(null);
@@ -59,7 +56,7 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       const { vapi } = await VapiService.startWebCall(state.settings.vapiKey, state.settings.vapiAssistant);
       vapiRef.current = vapi;
       setCallActive(true); setLiveMode(true); setCallSeconds(0);
-      setMsgs([{ who: "system", text: "Live Vapi web call connected. Speak into your microphone." }]);
+      setMsgs([{ who: "system", text: "Live voice call connected. Speak into your microphone." }]);
       vapi.on("call-start", () => setMsgs((m) => [...m, { who: "system", text: "Call started (live)." }]));
       vapi.on("message", (msg: any) => {
         if (msg?.type === "transcript" && msg.transcript) {
@@ -67,9 +64,9 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
         }
       });
       vapi.on("call-end", () => { setCallActive(false); setOutcome("Live call ended."); });
-      toast("Live Vapi call connected.");
+      toast("Live voice call connected.");
     } catch (e: any) {
-      toast(`Could not start live call: ${e?.message || "check microphone / credentials"}. Simulated mode is available.`, "err");
+      toast(`Could not start live call: ${e?.message || "check microphone and configuration"}. Simulated mode is available.`, "err");
     }
   }
 
@@ -80,7 +77,7 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
     const transcript = msgs.map((m) => `${m.who === "ai" ? "AI" : m.who === "customer" ? "Customer" : "System"}: ${m.text}`).join("\n");
     set((s) => ({
       ...s,
-      calls: [{ id: uid("call"), caller: extracted.name || "Simulated caller", phone: extracted.phone || "(470) 555-0100", at: new Date().toISOString(), duration: dur, method: liveMode ? "AI (Live Vapi)" : "AI (Simulated)", outcome: outcome || "Lead captured", transcript: transcript || "(No transcript)", recording: "None (demo)", leadId: "" }, ...s.calls],
+      calls: [{ id: uid("call"), caller: extracted.name || "Simulated caller", phone: extracted.phone || "(470) 555-0100", at: new Date().toISOString(), duration: dur, method: liveMode ? "AI (Live)" : "AI (Simulated)", outcome: outcome || "Lead captured", transcript: transcript || "(No transcript)", recording: "None (demo)", leadId: "" }, ...s.calls],
     }));
     toast(`Call ended (${dur}) and saved to Calls & Conversations.`);
   }
@@ -243,15 +240,14 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
                   {callActive ? <Phone size={22} /> : <Bot size={22} />}
                 </div>
                 <div className="flex-1">
-                  <div className="font-bold">Clear Choice AI Receptionist {liveMode && <Badge tone="green">LIVE Vapi</Badge>} {!liveMode && <Badge tone="amber">SIMULATED</Badge>}</div>
+                  <div className="font-bold">Clear Choice AI Receptionist {liveMode && <Badge tone="green">LIVE</Badge>} {!liveMode && <Badge tone="amber">SIMULATED</Badge>}</div>
                   <div className="text-xs text-slate-500">{callActive ? `Call in progress · ${fmt(callSeconds)} · AI response: active` : "Ready. Start a call to begin."}</div>
                 </div>
-                <button className="btn btn-outline" onClick={() => setShowSettings(true)}><Settings size={14} /> Vapi Setup</button>
-              </div>
+                              </div>
 
               {!configured && (
                 <div className="mb-3"><SimNote>
-                  <b>Vapi is not configured.</b> Enter your Vapi public API key and Assistant ID in Settings (or Vapi Setup) to enable real AI voice calling.
+                  <b>Live voice is not configured.</b> The receptionist is running in simulated mode. Live calling is enabled by an administrator in Settings → Integrations.
                   Until then, this is a <b>simulated conversation</b> — not a real AI call. Microphone permission is only requested for live calls.
                 </SimNote></div>
               )}
@@ -273,7 +269,7 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
                 {!callActive ? (
                   <>
                     <button className="btn btn-primary" onClick={startSimulatedCall}><Phone size={15} /> Start Simulated Call</button>
-                    {configured && <button className="btn btn-primary" onClick={startLiveCall}><Mic size={15} /> Start Live Vapi Call</button>}
+                    {configured && <button className="btn btn-primary" onClick={startLiveCall}><Mic size={15} /> Start live call</button>}
                   </>
                 ) : (
                   <>
@@ -340,20 +336,6 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
         <HumanWorkflow go={go} />
       )}
 
-      <Modal open={showSettings} onClose={() => setShowSettings(false)} title="Vapi Integration Setup">
-        <div className="space-y-3">
-          <SimNote>Only <b>public, browser-safe</b> values belong here. Never enter private API keys or provider secrets in the browser. Private credentials require secure backend configuration.</SimNote>
-          <Field label="Vapi Public API Key"><input className="input" type="password" value={vapiKey} onChange={(e) => setVapiKey(e.target.value)} placeholder="Paste Vapi public key" /></Field>
-          <Field label="Vapi Assistant ID"><input className="input" value={vapiAssistant} onChange={(e) => setVapiAssistant(e.target.value)} placeholder="Paste Assistant ID" /></Field>
-          <p className="text-xs text-slate-500">Create an assistant in Vapi with the Clear Choice system prompt (see Settings → Integration Status for the full prompt). The Assistant ID must be a Web Assistant.</p>
-          <div className="flex gap-2 justify-end">
-            <button className="btn btn-outline" onClick={() => setShowSettings(false)}>Cancel</button>
-            <button className="btn btn-primary" onClick={() => { set((s) => ({ ...s, settings: { ...s.settings, vapiKey, vapiAssistant } })); setShowSettings(false); toast("Vapi public settings saved. Live calls are now enabled."); }}>
-              <CheckCircle2 size={14} /> Save & Enable Live Calls
-            </button>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }
