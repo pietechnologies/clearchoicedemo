@@ -67,6 +67,11 @@ export const GUIDE: Record<string, GuideEntry> = {
     explain: "Branded sample reports prepared by TPT. Costs are shown two ways: advertising-only, and fully loaded with the $799 monthly management fee.",
     tryThis: ["Change the date range.", "Switch to Acquisition Cost to compare the two cost views.", "Download the CSV or use Print / Save as PDF."],
   },
+  calculator: {
+    title: "Pricing Calculator",
+    explain: "Calculates estimates from the rate card you set. Enter room sizes (for example 12 × 12 ft), add-ons, frequency and city. Rates start blank until Clear Choice agrees them.",
+    tryThis: ["Click Load example rates, then add a Deep Cleaning room of 12 × 12 ft to see the price per square foot.", "Pick a city outside the active list to see the service-area check.", "Pick a date to see simulated availability, then create an estimate."],
+  },
   invoices: {
     title: "Invoices & Payments",
     explain: "Invoices for new and repeat customers. Line amounts stay “To be confirmed” until the price is agreed. Payments are recorded by hand. Nothing is sent or charged in this demo.",

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import { DemoState, buildSeed } from "./data";
+import { defaultRateCard } from "./pricing";
 
 const KEY = "clearchoice-demo-v2";
 
@@ -16,7 +17,7 @@ const Ctx = createContext<StoreCtx | null>(null);
 function load(): DemoState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const p = JSON.parse(raw); if (p && p.leads) return p; }
+    if (raw) { const p = JSON.parse(raw); if (p && p.leads) return { ...buildSeed(), ...p, rateCard: p.rateCard ?? defaultRateCard() }; }
   } catch { /* ignore */ }
   return buildSeed();
 }

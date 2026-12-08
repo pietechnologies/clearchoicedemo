@@ -145,7 +145,7 @@ export default function Reports() {
         <Card>
           <h3 className="font-bold mb-2">Funnel: Lead → Completed</h3>
           <div className="h-64"><ResponsiveContainer width="100%" height="100%">
-            <BarChart data={funnel}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Bar dataKey="v" fill="#6d28d9" radius={[6, 6, 0, 0]} /></BarChart>
+            <BarChart data={funnel}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Bar dataKey="v" fill="#4f46e5" radius={[6, 6, 0, 0]} /></BarChart>
           </ResponsiveContainer></div>
         </Card>
         <SimNote>Sample reports use fictional demonstration data. Fully loaded costs include the proposed $799/month TPT management fee; Google advertising budget, Maidily subscription and third-party costs are shown separately.</SimNote>

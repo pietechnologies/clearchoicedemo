@@ -173,7 +173,7 @@ export default function Estimates({ go }: { go: (p: string) => void }) {
             <div className="lg:col-span-2">
               {showPreview ? (
                 <div className="border-2 border-dashed border-violet-300 rounded-xl p-4 text-sm bg-white">
-                  <div className="text-[10px] font-bold tracking-widest text-fuchsia-600 uppercase">Customer view (sample)</div>
+                  <div className="text-[10px] font-bold tracking-widest text-indigo-700 uppercase">Customer view (sample)</div>
                   <div className="font-extrabold text-navy-900 mt-1">Clear Choice Home Cleaning Services</div>
                   <p className="mt-3">Hi {reviewing.customer.split(" ")[0]}, here is your estimate for <b>{reviewing.service}</b>.</p>
                   <p className="mt-2">Property: {reviewing.sqft.toLocaleString()} sq ft · {reviewing.beds} bed · {reviewing.baths} bath</p>

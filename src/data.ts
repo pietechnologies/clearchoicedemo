@@ -1,3 +1,6 @@
+import { defaultRateCard } from "./pricing";
+import type { RateCard } from "./pricing";
+
 // ── Clear Choice Home Cleaning Services — demo business data ─────────────────
 // All customer records and metrics are FICTIONAL demonstration data. No prices are set in this demo.
 
@@ -109,6 +112,7 @@ export interface SyncLog { id: string; at: string; action: string; detail: strin
 export interface DemoState {
   leads: Lead[]; estimates: Estimate[]; bookings: Booking[]; calls: CallRec[];
   followups: FollowUp[]; lsaLeads: LsaLead[]; syncLogs: SyncLog[]; invoices: Invoice[];
+  rateCard: RateCard;
   areas: string[]; lastSync: string; lsaBudget: number; lsaSpend: number;
   posts: { id: string; title: string; body: string; when: string; status: string }[];
   reviewDrafts: { id: string; review: string; draft: string; status: string }[];
@@ -239,6 +243,7 @@ export function buildSeed(): DemoState {
 
   return {
     leads, estimates, bookings, calls, followups, lsaLeads, invoices,
+    rateCard: defaultRateCard(),
     syncLogs: [
       { id: "log-1", at: iso(0, 8), action: "Connection test", detail: "Mock Maidily endpoint responded in 42ms (SIMULATED).", status: "Success" },
       { id: "log-2", at: iso(0, 8), action: "Sync Customers", detail: "120 demo customers checked · 0 changes (SIMULATED).", status: "Success" },

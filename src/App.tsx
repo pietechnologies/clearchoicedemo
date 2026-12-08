@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Mic, PhoneCall, Users, FileText, CalendarDays, Plug, Megaphone, MapPin, Globe, BellRing, BarChart3, Scale, Settings, FileSignature, MonitorPlay, Menu, X, Home, RotateCcw, Receipt } from "lucide-react";
+import { LayoutDashboard, Mic, PhoneCall, Users, FileText, CalendarDays, Plug, Megaphone, MapPin, Globe, BellRing, BarChart3, Scale, Settings, FileSignature, MonitorPlay, Menu, X, Home, RotateCcw, Receipt, Calculator as CalcIcon } from "lucide-react";
 import { useStore } from "./store";
 import { DemoBanner, Toasts, GuideCaption } from "./components";
 import { GUIDE } from "./guide";
@@ -10,6 +10,7 @@ import Calls from "./pages/Calls";
 import Leads from "./pages/Leads";
 import Estimates from "./pages/Estimates";
 import Invoices from "./pages/Invoices";
+import Calculator from "./pages/Calculator";
 import Bookings from "./pages/Bookings";
 import Maidily from "./pages/Maidily";
 import LSA from "./pages/LSA";
@@ -29,6 +30,7 @@ const NAV = [
   { id: "calls", label: "Calls & Conversations", icon: PhoneCall },
   { id: "leads", label: "Leads", icon: Users },
   { id: "estimates", label: "Estimates", icon: FileText },
+  { id: "calculator", label: "Pricing Calculator", icon: CalcIcon },
   { id: "invoices", label: "Invoices & Payments", icon: Receipt },
   { id: "bookings", label: "Bookings", icon: CalendarDays },
   { id: "maidily", label: "Maidily Integration", icon: Plug },
@@ -97,6 +99,7 @@ export default function App() {
       : page === "leads" ? <Leads />
       : page === "estimates" ? <Estimates go={go} />
       : page === "invoices" ? <Invoices />
+      : page === "calculator" ? <Calculator go={go} />
       : page === "bookings" ? <Bookings />
       : page === "maidily" ? <Maidily />
       : page === "lsa" ? <LSA />
@@ -112,19 +115,19 @@ export default function App() {
   const sidebar = (
     <nav className="flex flex-col h-full">
       <button onClick={() => go("welcome")} className="text-left px-4 py-4 border-b border-white/10">
-        <div className="text-[10px] font-bold tracking-widest text-fuchsia-300">CLEAR CHOICE</div>
+        <div className="text-[10px] font-bold tracking-widest text-indigo-300">CLEAR CHOICE</div>
         <div className="font-extrabold text-white leading-tight text-sm">Home Cleaning Services</div>
-        <div className="text-[10px] text-violet-200 mt-0.5">Powered by TPT</div>
+        <div className="text-[10px] text-slate-400 mt-0.5">Powered by TPT</div>
       </button>
       <div className="flex-1 overflow-y-auto py-2">
         {NAV.map((n) => (
           <button key={n.id} onClick={() => { if (n.id === "presentation") { go("presentation"); } else go(n.id); }}
-            className={`w-full flex items-center gap-3 px-4 py-2 text-sm text-left transition border-l-4 ${page === n.id ? "bg-gradient-to-r from-violet-500/40 to-transparent border-fuchsia-400 text-white font-semibold" : "border-transparent text-violet-100/80 hover:bg-white/10 hover:text-white"}`}>
-            <n.icon size={16} className={`shrink-0 ${page === n.id ? "text-fuchsia-300" : "text-violet-300"}`} /> <span>{n.label}</span>
+            className={`w-full flex items-center gap-3 px-4 py-2 text-sm text-left transition border-l-4 ${page === n.id ? "bg-white/10 border-indigo-400 text-white font-semibold" : "border-transparent text-slate-300 hover:bg-white/5 hover:text-white"}`}>
+            <n.icon size={16} className={`shrink-0 ${page === n.id ? "text-indigo-300" : "text-slate-400"}`} /> <span>{n.label}</span>
           </button>
         ))}
       </div>
-      <div className="p-3 border-t border-white/10 text-[11px] text-violet-200 space-y-2">
+      <div className="p-3 border-t border-white/10 text-[11px] text-slate-400 space-y-2">
         <button className="btn btn-outline w-full !text-xs" onClick={() => go("welcome")}><Home size={13} /> Welcome screen</button>
         <button className="btn btn-outline w-full !text-xs" onClick={() => { reset(); }}><RotateCcw size={13} /> Reset demo data</button>
         <div>Developed by {BUSINESS.developedBy}</div>
@@ -145,12 +148,12 @@ export default function App() {
       )}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 header-bg backdrop-blur border-b border-violet-200 shadow-sm">
+        <header className="sticky top-0 z-20 header-bg border-b border-slate-200">
           <div className="px-4 md:px-6 py-2.5 flex items-center gap-3">
             <button className="lg:hidden btn btn-outline !p-2" onClick={() => setMobileOpen(true)}><Menu size={16} /></button>
-            <div className="text-xs md:text-sm font-bold grad-text truncate">{navItem ? navItem.label : "Welcome"}</div>
-            <span className="ml-auto text-[11px] font-bold px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 text-amber-950 shadow">DEMO MODE</span>
-            <span className="hidden md:inline text-[11px] font-semibold text-violet-700">{BUSINESS.phone}</span>
+            <div className="text-sm font-bold text-navy-900 truncate">{navItem ? navItem.label : "Welcome"}</div>
+            <span className="ml-auto text-[11px] font-bold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-300">DEMO MODE</span>
+            <span className="hidden md:inline text-[11px] font-semibold text-slate-600">{BUSINESS.phone}</span>
           </div>
           <DemoBanner />
         </header>

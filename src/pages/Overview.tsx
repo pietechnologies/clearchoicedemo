@@ -4,7 +4,7 @@ import { useStore } from "../store";
 import { Card, Stat, PageTitle, Badge, statusTone } from "../components";
 import { money, invoicePaid } from "../data";
 
-const COLORS = ["#6d28d9", "#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444"];
+const COLORS = ["#4f46e5", "#0f766e", "#64748b", "#0284c7", "#94a3b8", "#f59e0b"];
 
 export default function Overview({ go }: { go: (p: string) => void }) {
   const { state } = useStore();
@@ -80,7 +80,7 @@ export default function Overview({ go }: { go: (p: string) => void }) {
         <Card>
           <h3 className="font-bold text-sm mb-2">Lead Acquisition (last 14 days)</h3>
           <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={leadChart}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="date" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Bar dataKey="leads" fill="#6d28d9" radius={[4, 4, 0, 0]} /></BarChart>
+            <BarChart data={leadChart}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="date" fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Bar dataKey="leads" fill="#4f46e5" radius={[4, 4, 0, 0]} /></BarChart>
           </ResponsiveContainer>
         </Card>
         <Card>
