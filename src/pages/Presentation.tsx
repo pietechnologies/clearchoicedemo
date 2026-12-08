@@ -4,15 +4,16 @@ import { Card, PageTitle } from "../components";
 export const PRESENTATION_STEPS = [
   { page: "overview", title: "Business Overview", say: "This is Clear Choice's operations dashboard — every KPI is connected to the sample dataset." },
   { page: "receptionist", title: "AI Receptionist Live Call", say: "Here the AI assistant answers, identifies itself as AI, and captures the caller's details. Start a simulated or live call." },
-  { page: "receptionist", title: "Human Receptionist Workflow", say: "Mode B walks a staff member through inquiry, pricing lookup, estimate, approval and scheduling." },
+  { page: "receptionist", title: "Human Receptionist Workflow", say: "Mode B walks a staff member through inquiry, pricing agreement, estimate, approval and scheduling." },
   { page: "calls", title: "Missed Call Recovery", say: "Missed calls are recorded, a lead is created and a follow-up task is scheduled automatically." },
   { page: "leads", title: "Customer Lead Capture", say: "Leads from LSA, GBP, website, phone and referrals land in one pipeline with history and notes." },
-  { page: "estimates", title: "Estimate Generation", say: "Routine estimates use DEMO PRICING. The AI never invents a price." },
+  { page: "estimates", title: "Estimate Generation", say: "Estimates are created first. The agreed price is entered after review, then offered to the customer. The AI never states a price." },
   { page: "estimates", title: "Custom Quote Approval", say: "Commercial and post-construction projects go to the owner's approval queue before any quote is sent." },
   { page: "bookings", title: "Maidily Booking Simulation", say: "Bookings are demo-only. Maidily is a simulated integration — nothing is created in the client's real account." },
   { page: "lsa", title: "Google LSA Lead Management", say: "Sample LSA leads are contacted, booked or flagged. Budget increases need written client approval." },
   { page: "gbp", title: "Google Business Profile", say: "Demo profile, posts, review response drafts and a photo calendar. Nothing is published to Google." },
   { page: "seo", title: "SEO and Location Pages", say: "Keyword groups, proposed location pages and an audit with recommended fixes. Metrics are sample values." },
+  { page: "invoices", title: "Invoicing & Payment", say: "Invoices for new and repeat customers. Amounts are entered once agreed, and payments are recorded against the invoice." },
   { page: "followups", title: "Follow-up Automation", say: "Missed-call, estimate and booking follow-ups run as sample workflows." },
   { page: "reports", title: "Weekly Performance Report", say: "Branded weekly report with CSV export and print-to-PDF. Sample data only." },
   { page: "reports", title: "Cost Per Booked Customer", say: "Advertising-only and fully loaded acquisition costs, with new and repeat customers separated." },
@@ -43,7 +44,7 @@ export default function Presentation({ start }: { start: (i: number) => void }) 
 export function PresenterBar({ index, onPrev, onNext, onExit }: { index: number; onPrev: () => void; onNext: () => void; onExit: () => void }) {
   const s = PRESENTATION_STEPS[index];
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 sidebar-bg text-white border-t border-fuchsia-400 shadow-2xl">
+    <div className="fixed bottom-0 inset-x-0 z-40 sidebar-bg text-white border-t border-indigo-500 shadow-2xl">
       <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
         <span className="text-[11px] font-bold tracking-widest text-violet-300">PRESENTATION {index + 1}/{PRESENTATION_STEPS.length}</span>
         <div className="flex-1 min-w-[220px]"><div className="font-bold text-sm">{s.title}</div><div className="text-xs text-slate-300">{s.say}</div></div>

@@ -7,7 +7,7 @@ const SCENARIO = "A homeowner in Roswell calls at 8:40 PM asking for a deep clea
 const ROWS = [
   { k: "Initial response", ai: "Answers instantly, 24/7 coverage during the AI call window", human: "Answers during staffed hours (9 AM–6 PM ET)", hyb: "AI answers instantly; human callback next business morning" },
   { k: "Customer qualification", ai: "Collects name, city, service, property size, frequency", human: "Asks follow-up questions and adapts to the customer", hyb: "AI collects structured details; human confirms nuance" },
-  { k: "Pricing accuracy", ai: "Quotes DEMO PRICING for routine services only; never invents a price", human: "Applies the owner-approved price list and judgment", hyb: "Routine demo pricing by AI; human verifies before sending" },
+  { k: "Pricing accuracy", ai: "Never states a price; collects details for the team to price", human: "Confirms the agreed price using owner judgment after review", hyb: "AI gathers details; human confirms the agreed price before it is sent" },
   { k: "Custom quote handling", ai: "Collects project details and submits a custom estimate request — no final price", human: "Reviews site details and prepares a confirmed estimate", hyb: "AI intake → human owner approves custom quote" },
   { k: "Booking workflow", ai: "Books only after the simulated booking action returns success", human: "Checks the calendar and confirms verbally", hyb: "AI checks simulated availability; human confirms the slot" },
   { k: "Follow-up", ai: "Schedules reminders and sample messages automatically", human: "Calls back personally; relies on staff time", hyb: "Automated reminders plus personal calls for high-value leads" },
@@ -47,7 +47,7 @@ export default function Compare() {
           <Card key={m.id}>
             <div className="flex items-center gap-2 font-bold mb-2"><m.icon size={18} className="text-violet-600" /> {m.label}</div>
             <p className="text-sm text-slate-600 italic">
-              {m.id === "ai" && "“Thank you for calling Clear Choice Home Cleaning Services. I'm the AI assistant…” Collects details, gives DEMO routine pricing, and submits a custom request for the Roswell plan."}
+              {m.id === "ai" && "“Thank you for calling Clear Choice Home Cleaning Services. I'm the AI assistant…” Collects details, explains that the team confirms pricing after review, and submits a custom request for the Roswell plan."}
               {m.id === "human" && "“Hi, this is the Clear Choice team. Let me take your details.” Staff confirm the job after business hours — call is returned the next morning."}
               {m.id === "hyb" && "AI answers at 8:40 PM, captures the details and sends the custom request. The owner reviews it the next morning and calls the customer."}
             </p>

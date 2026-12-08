@@ -78,9 +78,9 @@ Recording: the demo does not record audio. If you enable recording through a voi
 ## Demo data
 
 - Fictional customers, phone numbers (555 exchange), e-mails (`example.com`), addresses, call transcripts, reviews and campaign numbers.
-- `src/data.ts → buildSeed()` generates the dataset: about 120 leads, 120 call records (answered, missed, AI, human, transferred), 65 estimates, 30 bookings, 24 completed jobs, follow-ups, LSA leads, reviews and posts.
+- `src/data.ts → buildSeed()` generates the dataset: about 120 leads, 120 call records (answered, missed, AI, human, transferred), 65 estimates, 30 bookings, 24 completed jobs, 24 draft invoices, follow-ups, LSA leads, reviews and posts.
 - Real business facts (name, phone, email, address, hours, services, 20 service areas) come from the client brief.
-- Prices are **DEMO PRICING** only. Edit `SERVICES` in `src/data.ts` to change them.
+- **No prices are set in this demo.** Estimates have an “Agreed price” field that Clear Choice fills in after review. Invoices have amounts left as “To be confirmed” until agreed. Ad budget ($1,500/mo sample) and the $799/mo TPT fee are the only dollar figures shown.
 - Management: **Settings → Demo Data Management** offers Load Sample Data, Reset Demo Data (confirmed), Export JSON, Import JSON, and Clear Demo Data (confirmed).
 
 ## Security notes

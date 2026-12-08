@@ -1,4 +1,5 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, AlertTriangle, CheckCircle2, Info, Download } from "lucide-react";
 import { useStore } from "./store";
 import { DEMO_NOTICE } from "./data";
@@ -17,20 +18,12 @@ export function PageTitle({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-const STAT_GRADIENTS = [
-  "from-violet-500 to-fuchsia-500", "from-blue-500 to-cyan-400", "from-emerald-500 to-teal-400",
-  "from-amber-400 to-orange-500", "from-pink-500 to-rose-400", "from-indigo-500 to-violet-500",
-];
-const STAT_TEXT = ["text-violet-700", "text-blue-700", "text-emerald-700", "text-amber-700", "text-pink-700", "text-indigo-700"];
-
 export function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: string }) {
-  let h = 0; for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const i = h % STAT_GRADIENTS.length;
   return (
     <div className="card p-4 overflow-hidden relative">
-      <div className={`stat-bar bg-gradient-to-r ${STAT_GRADIENTS[i]}`} />
-      <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={`text-2xl font-extrabold mt-1 ${accent || STAT_TEXT[i]}`}>{value}</div>
+      <div className="stat-bar" />
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className={`text-2xl font-extrabold mt-1 tracking-tight ${accent || "text-navy-900"}`}>{value}</div>
       {sub && <div className="text-xs text-slate-500 mt-1">{sub}</div>}
     </div>
   );
@@ -76,17 +69,32 @@ export function SimNote({ children }: { children: ReactNode }) {
 }
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [open, onClose]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className={`bg-white rounded-2xl shadow-2xl w-full ${wide ? "max-w-3xl" : "max-w-lg"} max-h-[90vh] overflow-y-auto fade-in`} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between p-4 border-b border-slate-200 sticky top-0 bg-white">
-          <h2 className="font-bold">{title}</h2>
-          <button className="btn btn-ghost !p-1" onClick={onClose}><X size={18} /></button>
+  // Rendered in a portal so it always centres in the browser window, above the sidebar and header.
+  return createPortal(
+    <div className="fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 lg:pl-72 fade-in" onMouseDown={onClose} role="presentation">
+      <div
+        role="dialog" aria-modal="true" aria-label={title}
+        className={`relative w-full ${wide ? "max-w-3xl" : "max-w-xl"} max-h-[88vh] flex flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-violet-200 overflow-hidden`}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="h-1 w-full bg-indigo-600" />
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-violet-100">
+          <h2 className="font-extrabold text-navy-900 tracking-tight">{title}</h2>
+          <button aria-label="Close" className="w-8 h-8 rounded-lg text-slate-500 hover:bg-violet-50 hover:text-violet-700 flex items-center justify-center" onClick={onClose}><X size={18} /></button>
         </div>
-        <div className="p-4">{children}</div>
+        <div className="p-5 overflow-y-auto">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -137,21 +145,21 @@ export function useConfirm() {
 
 export function GuideCaption({ title, explain, tryThis, onHide }: { title: string; explain: string; tryThis: string[]; onHide: () => void }) {
   return (
-    <div className="fade-in mb-4 rounded-2xl p-[1px] bg-gradient-to-r from-violet-500 via-fuchsia-500 to-blue-500 shadow-lg">
-      <div className="rounded-2xl bg-white/95 px-4 py-3 flex gap-3 items-start">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shrink-0 font-extrabold">?</div>
+    <div className="fade-in mb-4 rounded-xl border border-indigo-200 bg-indigo-50/60">
+      <div className="rounded-xl px-4 py-3 flex gap-3 items-start">
+        <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-extrabold">?</div>
         <div className="flex-1 min-w-0">
-          <div className="text-[10px] font-bold tracking-widest text-fuchsia-600 uppercase">Guide · {title}</div>
+          <div className="text-[10px] font-bold tracking-widest text-indigo-700 uppercase">Guide · {title}</div>
           <p className="text-sm text-slate-700 mt-0.5">{explain}</p>
           {tryThis.length > 0 && (
             <ul className="mt-2 space-y-1">
               {tryThis.map((t, i) => (
-                <li key={i} className="text-xs text-violet-800 flex gap-2"><span className="font-bold text-fuchsia-600">→</span>{t}</li>
+                <li key={i} className="text-xs text-slate-700 flex gap-2"><span className="font-bold text-indigo-600">→</span>{t}</li>
               ))}
             </ul>
           )}
         </div>
-        <button onClick={onHide} className="text-[11px] font-bold text-violet-700 hover:text-fuchsia-600 whitespace-nowrap">Hide guide</button>
+        <button onClick={onHide} className="text-[11px] font-semibold text-slate-600 hover:text-indigo-700 whitespace-nowrap">Hide guide</button>
       </div>
     </div>
   );

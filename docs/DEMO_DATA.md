@@ -13,6 +13,6 @@ All customers, calls, transcripts, reviews, prices and metrics are **fictional s
 | LSA leads | ~18 | `buildSeed()` |
 | Follow-ups | 24 | `buildSeed()` |
 
-Demo prices are defined in `SERVICES` (`demoBase`, `demoPerBed`, `demoPerBath`). Custom services have no price.
+No service prices are defined. Estimates and invoices carry no amount until the owner enters the agreed price. Revenue shows only recorded payments.
 
 Reset with **Settings → Reset Demo Data**. Export a snapshot with **Export Demo Data**. Exports contain no secrets.

@@ -34,12 +34,13 @@ Each external integration sits behind one object in `src/services.ts`. Pages cal
 
 ## Receptionist
 
-- **Mode A (AI).** A simulated conversation engine extracts name, phone, city, service, bedrooms and bathrooms. Routine services get DEMO pricing. Commercial and post-construction services create a "Pending Review" custom estimate and never a price. A booking is recorded only when the booking step runs. Live mode uses the Vapi Web SDK with transcript events.
+- **Mode A (AI).** A simulated conversation engine extracts name, phone, city, service, bedrooms and bathrooms. Routine services get no price; the team confirms it after review. Commercial and post-construction services create a "Pending Review" custom estimate and never a price. A booking is recorded only when the booking step runs. Live mode uses the Vapi Web SDK with transcript events.
 - **Mode B (Human).** A step-by-step staff workflow that writes a lead, estimate and booking when completed.
 
 ## Estimate and approval
 
-- Routine: `calcEstimate()` = base + bedrooms × rate + bathrooms × rate (demo values).
+- Routine: created without a price. The owner enters the agreed price (`offeredPrice`) during review, then sends the offer.
+- Invoices (`invoices` in `DemoState`): line amounts are nullable. Payments are recorded against the invoice; Revenue Collected sums recorded payments only.
 - Custom: `Pending Review` queue. The owner can edit the price, add notes, approve (which "sends" the quote in simulation) or reject.
 
 ## Reports
