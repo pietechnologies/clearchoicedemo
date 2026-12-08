@@ -37,14 +37,10 @@ export default function Reports() {
     const organic = leads.filter((l) => l.source === "Organic Search").length;
     const gbp = leads.filter((l) => l.source === "Google Business Profile").length;
     const web = leads.filter((l) => l.source === "Website").length;
-    const fee = BUSINESS.managementFee;
     const cpl = lsaLeads ? lsaSpend / lsaLeads : 0;
-    const cplFull = lsaLeads ? (lsaSpend + fee) / lsaLeads : 0;
     const cpbAd = booked ? lsaSpend / booked : 0;
-    const cpbFull = booked ? (lsaSpend + fee) / booked : 0;
     const cpcAd = newCust ? lsaSpend / newCust : 0;
-    const cpcFull = newCust ? (lsaSpend + fee) / newCust : 0;
-    return { calls: calls.length, answered, missed, leads: leads.length, ests: ests.length, approved: approved.length, pending, booked, completed, newCust, repeat, revenue, lsaSpend, lsaLeads, lost, organic, gbp, web, cpl, cplFull, cpbAd, cpbFull, cpcAd, cpcFull, fee, inquiries: leads.length + missed };
+    return { calls: calls.length, answered, missed, leads: leads.length, ests: ests.length, approved: approved.length, pending, booked, completed, newCust, repeat, revenue, lsaSpend, lsaLeads, lost, organic, gbp, web, cpl, cpbAd, cpcAd, inquiries: leads.length + missed };
   }, [state, range]);
 
   const rows: string[][] = [
@@ -56,9 +52,9 @@ export default function Reports() {
     ["Jobs booked", String(m.booked)], ["Jobs completed", String(m.completed)], ["New paying customers", String(m.newCust)],
     ["Revenue collected (recorded payments)", money(m.revenue)], ["LSA expenditure (sample)", money(Math.round(m.lsaSpend))], ["LSA leads (sample)", String(m.lsaLeads)],
     ["Organic leads", String(m.organic)], ["Google Business Profile leads", String(m.gbp)],
-    ["Cost per lead (advertising only)", money(Math.round(m.cpl))], ["Cost per lead (fully loaded, incl. $799 TPT fee)", money(Math.round(m.cplFull))],
-    ["Cost per booked job (advertising only)", money(Math.round(m.cpbAd))], ["Cost per booked job (fully loaded)", money(Math.round(m.cpbFull))],
-    ["Cost per new paying customer (advertising only)", money(Math.round(m.cpcAd))], ["Cost per new paying customer (fully loaded)", money(Math.round(m.cpcFull))],
+    ["Cost per lead (advertising only)", money(Math.round(m.cpl))],
+    ["Cost per booked job (advertising only)", money(Math.round(m.cpbAd))],
+    ["Cost per new paying customer (advertising only)", money(Math.round(m.cpcAd))],
     ["NOTE", "All figures are fictional demonstration data. Not actual client results."],
   ];
 
@@ -128,13 +124,13 @@ export default function Reports() {
           )}
           {reportTab === "acq" && (
             <div className="space-y-3">
-              <p className="text-xs text-slate-500">Cost Per Lead = Advertising Spend ÷ Attributable Leads · Cost Per Booked Job = Acquisition Cost ÷ Attributable Booked Jobs · Cost Per New Paying Customer = Acquisition Cost ÷ Attributable New Paying Customers. Fully loaded = advertising + {money(m.fee)}/month TPT management fee (separate from ad spend, Maidily subscription and third-party costs).</p>
+              <p className="text-xs text-slate-500">Cost Per Lead = Advertising Spend ÷ Attributable Leads · Cost Per Booked Job = Acquisition Cost ÷ Attributable Booked Jobs · Cost Per New Paying Customer = Acquisition Cost ÷ Attributable New Paying Customers.</p>
               <table className="w-full text-sm">
-                <thead><tr><th className="th">Metric</th><th className="th">Advertising-only</th><th className="th">Fully loaded</th></tr></thead>
+                <thead><tr><th className="th">Metric</th><th className="th">Advertising cost</th></tr></thead>
                 <tbody>
-                  <tr><td className="td">Cost per lead</td><td className="td">{money(Math.round(m.cpl))}</td><td className="td">{money(Math.round(m.cplFull))}</td></tr>
-                  <tr><td className="td">Cost per booked job</td><td className="td">{money(Math.round(m.cpbAd))}</td><td className="td">{money(Math.round(m.cpbFull))}</td></tr>
-                  <tr><td className="td">Cost per new paying customer</td><td className="td">{money(Math.round(m.cpcAd))}</td><td className="td">{money(Math.round(m.cpcFull))}</td></tr>
+                  <tr><td className="td">Cost per lead</td><td className="td">{money(Math.round(m.cpl))}</td></tr>
+                  <tr><td className="td">Cost per booked job</td><td className="td">{money(Math.round(m.cpbAd))}</td></tr>
+                  <tr><td className="td">Cost per new paying customer</td><td className="td">{money(Math.round(m.cpcAd))}</td></tr>
                 </tbody>
               </table>
               <p className="text-sm">New customers: <b>{m.newCust}</b> · Repeat customers (sample): <b>{m.repeat}</b></p>
@@ -148,7 +144,7 @@ export default function Reports() {
             <BarChart data={funnel}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} /><Tooltip /><Bar dataKey="v" fill="#4f46e5" radius={[6, 6, 0, 0]} /></BarChart>
           </ResponsiveContainer></div>
         </Card>
-        <SimNote>Sample reports use fictional demonstration data. Fully loaded costs include the proposed $799/month TPT management fee; Google advertising budget, Maidily subscription and third-party costs are shown separately.</SimNote>
+        <SimNote>Sample reports use fictional demonstration data. Acquisition costs are advertising-only.</SimNote>
       </div>
     </div>
   );

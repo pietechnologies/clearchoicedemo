@@ -10,6 +10,5 @@ Place client-deck screenshots here, for example:
 - `06-maidily.png`: simulated integration page
 - `07-lsa.png`: LSA dashboard with budget-approval rule
 - `08-reports.png`: branded report
-- `09-agreement.png`: $799/month proposed service
 
 Every screenshot must show sample data only and keep the DEMO MODE label visible.

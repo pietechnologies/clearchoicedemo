@@ -64,7 +64,7 @@ export const GUIDE: Record<string, GuideEntry> = {
   },
   reports: {
     title: "Reports & Analytics",
-    explain: "Branded sample reports prepared by TPT. Costs are shown two ways: advertising-only, and fully loaded with the $799 monthly management fee.",
+    explain: "Branded sample reports prepared by TPT. Acquisition costs are shown as advertising cost only.",
     tryThis: ["Change the date range.", "Switch to Acquisition Cost to compare the two cost views.", "Download the CSV or use Print / Save as PDF."],
   },
   calculator: {
@@ -86,11 +86,6 @@ export const GUIDE: Record<string, GuideEntry> = {
     title: "Settings & Integrations",
     explain: "Shows which integrations are LIVE, SIMULATED or NOT CONNECTED, and lets you manage service areas and demo data. Only public keys are ever entered here.",
     tryThis: ["Toggle a service area on or off.", "Use Reset Demo Data to restore the sample dataset."],
-  },
-  agreement: {
-    title: "Proposed Service Agreement",
-    explain: "The proposed $799/month TPT management fee, kept separate from ad spend, Maidily subscription and third-party costs. This is a proposal, not a signed contract.",
-    tryThis: ["Review the cost breakdown table.", "Adjust service limits and save them."],
   },
   presentation: {
     title: "Guided Presentation",

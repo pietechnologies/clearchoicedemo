@@ -16,7 +16,6 @@ export const BUSINESS = {
   hours: "Monday–Sunday, 9:00 AM – 6:00 PM Eastern Time",
   attributes: ["Veteran-owned", "Locally owned", "Insured", "Eco-friendly cleaning approach"],
   developedBy: "The Pie Technologies (TPT)",
-  managementFee: 799,
 };
 
 export const DEMO_NOTICE =
@@ -45,7 +44,7 @@ export const SERVICE_AREAS = [
 ];
 
 export const PRICING_NOTE =
-  "Pricing is not set in this demo. Clear Choice confirms the final price with each customer after review and agreement. The AI receptionist never quotes a price.";
+  "No prices are set in this demo. Clear Choice will set its rates and decide the price offered to each customer. Until then, estimates show no price.";
 export const DEMO_PRICING_NOTE = PRICING_NOTE;
 
 export const FREQUENCIES = ["One-time", "Weekly", "Biweekly", "Monthly", "Custom / TBD"];
@@ -81,7 +80,8 @@ Service areas: Alpharetta, Milton, Cumming, Suwanee, Roswell, Johns Creek, Dunwo
 Rules:
 - Always ask for city or ZIP and check service area. If unconfirmed, offer to have the team verify. Never promise availability just because a city is listed.
 - Collect: name, phone, email, service type, property size, bedrooms, bathrooms, frequency, service address, scheduling preferences, special requirements.
-- NEVER state or invent prices, cleaner availability, confirmed appointment slots, reviews, discounts, guarantees, or policies. Pricing is confirmed by Clear Choice after review; say so.
+- Collect the property size first: room sizes (length × width) or the customer's estimate of total square feet. If the customer gives a size, you may read out the ESTIMATED price calculated by the system from Clear Choice's rate card, labelled as an estimate. The final price is confirmed by Clear Choice before booking.
+- NEVER invent prices, discounts, cleaner availability, confirmed appointment slots, reviews, guarantees, or policies. Only quote a price the system has calculated for this customer.
 - For commercial / post-construction / custom projects, collect project details and request a custom estimate approval. Never generate a price.
 - Use tools to create leads, generate routine estimates, request custom estimate approval, check simulated availability, create simulated bookings, schedule follow-ups, mark missed calls, and request human assistance. A booking is successful only after the booking tool returns success.
 - Be friendly, professional, confident, and natural in American English. Keep responses concise.`;
@@ -113,10 +113,11 @@ export interface DemoState {
   leads: Lead[]; estimates: Estimate[]; bookings: Booking[]; calls: CallRec[];
   followups: FollowUp[]; lsaLeads: LsaLead[]; syncLogs: SyncLog[]; invoices: Invoice[];
   rateCard: RateCard;
+  rateCardVersion?: number;
   areas: string[]; lastSync: string; lsaBudget: number; lsaSpend: number;
   posts: { id: string; title: string; body: string; when: string; status: string }[];
   reviewDrafts: { id: string; review: string; draft: string; status: string }[];
-  settings: { vapiKey: string; vapiAssistant: string; mgmtFee: number; lsaMonthly: number; callMinutes: number; inquiries: number; humanHours: string; afterHours: string; followupVolume: string; reporting: string; };
+  settings: { vapiKey: string; vapiAssistant: string; lsaMonthly: number; callMinutes: number; inquiries: number; humanHours: string; afterHours: string; followupVolume: string; reporting: string; };
 }
 
 const FIRST = ["Sarah","James","Emily","Michael","Jessica","David","Ashley","Robert","Jennifer","Daniel","Lisa","Chris","Amanda","Kevin","Rachel","Brian","Nicole","Tom","Karen","Steve","Maria","John","Patricia","Carlos","Angela","Tim","Diane","Mark","Stephanie","Paul"];
@@ -244,6 +245,7 @@ export function buildSeed(): DemoState {
   return {
     leads, estimates, bookings, calls, followups, lsaLeads, invoices,
     rateCard: defaultRateCard(),
+    rateCardVersion: 3,
     syncLogs: [
       { id: "log-1", at: iso(0, 8), action: "Connection test", detail: "Mock Maidily endpoint responded in 42ms (SIMULATED).", status: "Success" },
       { id: "log-2", at: iso(0, 8), action: "Sync Customers", detail: "120 demo customers checked · 0 changes (SIMULATED).", status: "Success" },
@@ -260,7 +262,7 @@ export function buildSeed(): DemoState {
       { id: "rev-1", review: "“The team did a fantastic deep clean before our move-in. Very thorough!” — Demo review", draft: "Thank you so much for choosing Clear Choice! We're thrilled the move-in clean met your expectations. — Michael, Clear Choice Home Cleaning Services (Demo draft — not posted.)", status: "Draft" },
       { id: "rev-2", review: "“Reliable biweekly cleaning, always on time.” — Demo review", draft: "Thank you for being a loyal recurring customer! We appreciate your trust. — Michael (Demo draft — not posted.)", status: "Draft" },
     ],
-    settings: { vapiKey: ((import.meta as any).env?.VITE_VAPI_PUBLIC_KEY as string) || "", vapiAssistant: ((import.meta as any).env?.VITE_VAPI_ASSISTANT_ID as string) || "", mgmtFee: 799, lsaMonthly: 1500, callMinutes: 300, inquiries: 200, humanHours: "Mon–Sun 9 AM–6 PM ET", afterHours: "AI answers + next-day human follow-up", followupVolume: "Up to 100/mo", reporting: "Weekly + monthly" },
+    settings: { vapiKey: ((import.meta as any).env?.VITE_VAPI_PUBLIC_KEY as string) || "", vapiAssistant: ((import.meta as any).env?.VITE_VAPI_ASSISTANT_ID as string) || "", lsaMonthly: 1500, callMinutes: 300, inquiries: 200, humanHours: "Mon–Sun 9 AM–6 PM ET", afterHours: "AI answers + next-day human follow-up", followupVolume: "Up to 100/mo", reporting: "Weekly + monthly" },
   };
 }
 

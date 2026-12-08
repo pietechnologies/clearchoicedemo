@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Phone, PhoneOff, Mic, MicOff, Bot, User, Settings, Send, CheckCircle2, AlertTriangle, Loader2, Play, RotateCcw } from "lucide-react";
 import { useStore, uid } from "../store";
 import { Card, PageTitle, Badge, Field, SimNote, Modal } from "../components";
-import { BUSINESS, SERVICES, SERVICE_AREAS, FREQUENCIES, SCENARIOS, PRICING_NOTE } from "../data";
+import { BUSINESS, SERVICES, SERVICE_AREAS, SCENARIOS, PRICING_NOTE, money } from "../data";
+import EstimateBuilder, { EMPTY_ESTIMATE, addEstimateWithLead } from "../estimator";
+import { parsePropertyText, buildQuote, type EstimateInput, type EstRoom } from "../pricing";
 import { VapiService } from "../services";
 
 type Msg = { who: "ai" | "customer" | "system"; text: string };
@@ -83,12 +85,34 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
     toast(`Call ended (${dur}) and saved to Calls & Conversations.`);
   }
 
+  // Builds the estimate from what the caller has said so far. Returns null if size is still missing.
+  function quoteFromCapture(ex: Record<string, string>, rcard: any) {
+    const serviceId = SERVICES.find((x) => x.name === ex.service)?.id;
+    if (!serviceId) return null;
+    const rooms: EstRoom[] = ex.rooms ? JSON.parse(ex.rooms) : [];
+    const stated = ex.stated ? +ex.stated : 0;
+    if (rooms.length === 0 && !stated) return null;
+    const input: EstimateInput = { ...EMPTY_ESTIMATE, serviceId, rooms, statedSqft: stated, basis: rooms.length ? "measured" : "stated", beds: +(ex.beds || 0), baths: +(ex.baths || 0), city: ex.city || "Alpharetta, GA" };
+    return buildQuote(input, rcard);
+  }
+
   // ── Simulated AI brain ──────────────────────────────────────────────────────
   function aiReply(text: string) {
     const t = text.toLowerCase();
     const ex = { ...exRef.current };
     if (!ex.city) { const a0 = SERVICE_AREAS.find((a) => t.includes(a.split(",")[0].toLowerCase())); if (a0) ex.city = a0; }
     const push = (who: Msg["who"], txt: string) => setMsgs((m) => [...m, { who, text: txt }]);
+    const prop = parsePropertyText(text);
+    if (prop.rooms.length && !ex.rooms) ex.rooms = JSON.stringify(prop.rooms);
+    if (prop.statedSqft && !ex.stated) ex.stated = String(prop.statedSqft);
+    const quoteLine = (q: ReturnType<typeof buildQuote> | null) => {
+      if (!q) return null;
+      const svcObj = SERVICES.find((x) => x.name === ex.service);
+      if (svcObj?.custom) return `For ${ex.service}, I can't give a price over the phone. I've captured your project size and will send it to our team for a custom estimate.`;
+      if (q.result.status !== "priced") return `Thank you. Our team will confirm the price for your ${ex.service} before anything is booked.`;
+      const sizeNote = q.discrepancy ? ` You mentioned about ${q.stated.toLocaleString()} square feet, but the room sizes add up to ${q.measured.toLocaleString()}, so I've used the room sizes. Our team will confirm on the walkthrough.` : "";
+      return `Based on about ${q.sqft.toLocaleString()} square feet, the estimated price for ${ex.service} is ${money(q.result.total ?? 0)}.${sizeNote} This is an estimate. Our team confirms the final price with you before anything is booked. Would you like me to check availability?`;
+    };
 
     const svc = SERVICES.find((s) => t.includes(s.name.toLowerCase().split(" ")[0]) && (t.includes("clean") || t.includes(s.name.toLowerCase())));
     if (svc && !ex.service) {
@@ -104,6 +128,15 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
     if (/\d{3}[-.\s]?\d{3}[-.\s]?\d{4}/.test(text) && !ex.phone) {
       ex.phone = text; push("ai", `Thanks, I've noted ${text}. How many bedrooms and bathrooms does the property have?`); setExtracted(ex); return;
     }
+    if ((prop.rooms.length || prop.statedSqft) && ex.service && !ex.sizeNoted) {
+      ex.sizeNoted = "1";
+      if (prop.beds) ex.beds = String(prop.beds);
+      if (prop.baths) ex.baths = String(prop.baths);
+      const q = quoteFromCapture(ex, state.rateCard);
+      const line = quoteLine(q);
+      push("ai", line ?? "Thank you. How many bedrooms and bathrooms does the property have?");
+      setExtracted(ex); return;
+    }
     const bedsM = text.match(/(\d+)\s*bed/); const bathsM = text.match(/(\d+)\s*bath/);
     if ((bedsM || bathsM) && !ex.beds) {
       ex.beds = bedsM ? bedsM[1] : "3"; ex.baths = bathsM ? bathsM[1] : "2";
@@ -112,7 +145,8 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       if (svcObj?.custom) {
         push("ai", `Thank you. For ${ex.service}, I can't give a final price over the phone — I'll collect your project details and send a custom estimate request to our team for review. Could you tell me a bit about the project (size, timeline, special requirements)?`);
       } else {
-        push("ai", `Thank you. I've noted a ${ex.service} for ${ex.beds} bedrooms and ${ex.baths} bathrooms. Our team reviews every property and confirms the final price with you before anything is booked. Would you like me to check availability and schedule a time?`);
+        const q3 = quoteFromCapture(ex, state.rateCard);
+        push("ai", quoteLine(q3) ?? `Thank you. I've noted a ${ex.service} for ${ex.beds} bedrooms and ${ex.baths} bathrooms. Could you tell me the size of each room, or roughly how many square feet the home is, so I can estimate the price?`);
       }
       setExtracted(ex); return;
     }
@@ -125,7 +159,7 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       set((s) => ({
         ...s,
         leads: [{ id: leadId, name: ex.name || "Simulated customer", phone: ex.phone || "(470) 555-0100", email: "", city: ex.city || "Alpharetta, GA", service: ex.service || "Standard Cleaning", source: "Phone Calls", status: "Booked", handling: "AI", notes: "Created by AI receptionist (simulated call).", createdAt: new Date().toISOString(), history: [{ at: new Date().toISOString(), text: "Lead created by AI receptionist." }] }, ...s.leads],
-        estimates: [{ id: uid("est"), leadId, customer: ex.name || "Simulated customer", service: ex.service || "Standard Cleaning", sqft: 1500, beds: parseInt(ex.beds || "3"), baths: parseInt(ex.baths || "2"), frequency: "One-time", requirements: "", offeredPrice: null, offerStatus: "Not offered", status: svcObj?.custom ? "Pending Review" : "Approved", kind: svcObj?.custom ? "Custom" : "Routine", createdAt: new Date().toISOString(), notes: svcObj?.custom ? "Custom estimate requested via AI call." : "Routine estimate from AI call (price to be confirmed after review)." }, ...s.estimates],
+        estimates: [{ id: uid("est"), leadId, customer: ex.name || "Simulated customer", service: ex.service || "Standard Cleaning", sqft: quoteFromCapture(ex, state.rateCard)?.sqft ?? 0, beds: parseInt(ex.beds || "0"), baths: parseInt(ex.baths || "0"), frequency: "One-time", requirements: "", offeredPrice: svcObjPrice(ex, state.rateCard), offerStatus: "Not offered", status: svcObj?.custom ? "Pending Review" : "Approved", kind: svcObj?.custom ? "Custom" : "Routine", createdAt: new Date().toISOString(), notes: svcObj?.custom ? "Custom estimate requested via AI call." : "Routine estimate from AI call (price to be confirmed after review)." }, ...s.estimates],
         bookings: svcObj?.custom ? s.bookings : [{ id: uid("bk"), leadId, customer: ex.name || "Simulated customer", service: ex.service || "Standard Cleaning", date, time: "9:00 AM", cleaner: "Unassigned", status: "Confirmed", address: ex.city || "Alpharetta, GA", notes: "Booked via AI receptionist (simulated). Demo booking only." }, ...s.bookings],
         followups: [{ id: uid("fu"), title: `Booking reminder — ${ex.name || "Simulated customer"}`, kind: "Booking reminder", leadId, due: new Date().toISOString(), status: "Scheduled", message: `Hi ${ex.name || "there"}, this is Clear Choice Home Cleaning Services confirming your ${ex.service || "cleaning"} on ${date} at 9:00 AM. Reply here or call (470) 622-8884. (Sample message — demo only.)` }, ...s.followups],
       }));
@@ -142,7 +176,8 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       return;
     }
     if (t.includes("price") || t.includes("cost") || t.includes("quote")) {
-      push("ai", `Pricing depends on your property and the service you need. Our team reviews your details and confirms the final price with you before anything is booked. How many bedrooms and bathrooms does your property have?`);
+      const q4 = quoteFromCapture(ex, state.rateCard);
+      push("ai", quoteLine(q4) ?? (ex.service ? `I can estimate that. Could you tell me the size of each room (for example, 12 by 12 feet for a bedroom), or roughly how many square feet the home is?` : `I can estimate that. Which cleaning service are you interested in?`));
       return;
     }
     if (t.includes("hours") || t.includes("open")) { push("ai", `We're open Monday through Sunday, 9:00 AM to 6:00 PM Eastern Time. You can also reach us at (470) 622-8884 or ${BUSINESS.email}.`); return; }
@@ -154,6 +189,12 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       ex.name = text.trim(); push("ai", `Nice to meet you, ${ex.name}. And what's the best phone number to reach you?`); setExtracted(ex); return;
     }
     push("ai", `Thanks for sharing that. To help you best, could you tell me which cleaning service you need and which city the property is in?`);
+  }
+
+  function svcObjPrice(ex: Record<string, string>, rcard: any): number | null {
+    const q = quoteFromCapture(ex, rcard);
+    const svcObj = SERVICES.find((x) => x.name === ex.service);
+    return q && !svcObj?.custom && q.result.status === "priced" ? q.result.total : null;
   }
 
   function send() {
@@ -318,79 +359,148 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
 }
 
 function HumanWorkflow({ go }: { go: (p: string) => void }) {
-  const { set, toast } = useStore();
+  const { state, set, toast } = useStore();
   const [step, setStep] = useState(0);
-  const [f, setF] = useState({ name: "", phone: "", email: "", service: "standard", city: "Alpharetta, GA", beds: 3, baths: 2, freq: "One-time", req: "", date: "", time: "9:00 AM", approval: "Pending" });
-  const steps = ["Incoming Inquiry", "Customer Info", "Service & Property", "Pricing Agreement", "Estimate", "Custom Approval", "Scheduling", "Confirmation"];
-  const svc = SERVICES.find((s) => s.id === f.service)!;
+  const [cust, setCust] = useState({ name: "", phone: "", email: "", req: "" });
+  const [est, setEst] = useState<EstimateInput>(EMPTY_ESTIMATE);
+  const [booking, setBooking] = useState({ date: "", time: "9:00 AM" });
+  const [approval, setApproval] = useState("Pending");
+  const [accepted, setAccepted] = useState<null | boolean>(null);
+  const svc = SERVICES.find((s) => s.id === est.serviceId) ?? SERVICES[0];
+  const quote = buildQuote(est, state.rateCard);
+  const steps = svc.custom
+    ? ["Incoming inquiry", "Customer details", "Property & service", "Estimate", "Custom approval", "Scheduling", "Confirmation"]
+    : ["Incoming inquiry", "Customer details", "Property & service", "Estimate", "Scheduling", "Confirmation"];
+  const current = steps[step];
+  const last = steps.length - 1;
 
-  function next() {
-    setStep((s) => Math.min(s + 1, steps.length - 1));
+  function reset() {
+    setStep(0); setCust({ name: "", phone: "", email: "", req: "" }); setEst(EMPTY_ESTIMATE);
+    setBooking({ date: "", time: "9:00 AM" }); setApproval("Pending"); setAccepted(null);
   }
+
   function finish() {
-    const leadId = uid("lead");
+    const out = addEstimateWithLead(set, est, state.rateCard, { name: cust.name, phone: cust.phone, email: cust.email, source: "Phone Calls", handling: "Human" });
+    const bookable = !svc.custom && accepted === true;
+    const now = new Date().toISOString();
     set((s) => ({
       ...s,
-      leads: [{ id: leadId, name: f.name, phone: f.phone, email: f.email, city: f.city, service: svc.name, source: "Phone Calls", status: "Booked", handling: "Human", notes: "Completed via human workflow simulation.", createdAt: new Date().toISOString(), history: [{ at: new Date().toISOString(), text: "Lead created via human workflow." }] }, ...s.leads],
-      estimates: [{ id: uid("est"), leadId, customer: f.name, service: svc.name, sqft: 1500, beds: f.beds, baths: f.baths, frequency: f.freq, requirements: f.req, offeredPrice: null, offerStatus: "Not offered", status: svc.custom ? "Pending Review" : "Approved", kind: svc.custom ? "Custom" : "Routine", createdAt: new Date().toISOString(), notes: "Human workflow estimate." }, ...s.estimates],
-      bookings: svc.custom ? s.bookings : [{ id: uid("bk"), leadId, customer: f.name, service: svc.name, date: f.date, time: f.time, cleaner: "Unassigned", status: "Confirmed", address: f.city, notes: "Booked via human workflow simulation. Demo booking only." }, ...s.bookings],
-      followups: [{ id: uid("fu"), title: `Follow-up — ${f.name}`, kind: "Booking reminder", leadId, due: new Date().toISOString(), status: "Scheduled", message: `Hi ${f.name.split(" ")[0]}, this is Clear Choice Home Cleaning Services confirming your ${svc.name}. (Sample message — demo only.)` }, ...s.followups],
+      leads: s.leads.map((l) => l.id === out.leadId ? { ...l, status: bookable ? "Booked" : svc.custom ? "Awaiting Approval" : "Estimate Sent", notes: `Human workflow simulation. ${cust.req || ""}`.trim() } : l),
+      estimates: s.estimates.map((e) => e.id === out.estId ? {
+        ...e,
+        status: svc.custom ? (approval === "Approved" ? "Approved" : approval === "Rejected" ? "Rejected" : "Pending Review")
+          : accepted === true ? "Approved" : accepted === false ? "Rejected" : "Awaiting Customer",
+        offerStatus: accepted === true ? "Accepted" : accepted === false ? "Declined" : "Offered",
+        requirements: [e.requirements, cust.req].filter(Boolean).join(", "),
+      } : e),
+      bookings: bookable ? [{ id: uid("bk"), leadId: out.leadId, customer: cust.name, service: svc.name, date: booking.date, time: booking.time, cleaner: "Unassigned", status: "Confirmed", address: est.city, notes: "Booked via human workflow simulation. Demo booking only." }, ...s.bookings] : s.bookings,
+      followups: [{ id: uid("fu"), title: `Follow-up — ${cust.name}`, kind: bookable ? "Booking reminder" : "Estimate follow-up", leadId: out.leadId, due: now, status: "Scheduled", message: `Hi ${cust.name.split(" ")[0]}, this is Clear Choice Home Cleaning Services following up on your ${svc.name}. (Sample message — demo only.)` }, ...s.followups],
     }));
-    toast("Human workflow completed — lead, estimate, and booking created (demo).");
-    setStep(0); setF({ name: "", phone: "", email: "", service: "standard", city: "Alpharetta, GA", beds: 3, baths: 2, freq: "One-time", req: "", date: "", time: "9:00 AM", approval: "Pending" });
-    go("bookings");
+    toast(bookable ? "Workflow complete: lead, estimate and booking created (demo)." : svc.custom ? "Custom estimate sent to the approval queue." : "Estimate recorded. Customer has not accepted, so no booking was created.");
+    reset();
+    go(bookable ? "bookings" : "estimates");
   }
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <SimNote><b>HUMAN WORKFLOW SIMULATION — NOT A LIVE STAFFED PHONE SERVICE.</b> You are acting as the receptionist. Complete each step to take a customer from inquiry to confirmed booking.</SimNote>
-      <div className="flex flex-wrap gap-1 mt-4 mb-4">
+      <ol className="flex flex-wrap gap-1.5 mt-4 mb-4">
         {steps.map((s, i) => (
-          <span key={s} className={`text-[11px] font-bold px-2 py-1 rounded-full ${i === step ? "bg-violet-600 text-white" : i < step ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"}`}>{i + 1}. {s}</span>
+          <li key={s} className={`badge ${i === step ? "badge-violet" : i < step ? "badge-green" : "badge-gray"}`}>{i + 1}. {s}</li>
         ))}
-      </div>
-      <Card>
-        {step === 0 && <div><h3 className="font-bold mb-2">Incoming customer inquiry</h3><p className="text-sm text-slate-600 mb-3">A customer calls Clear Choice Home Cleaning Services at (470) 622-8884. As the human receptionist, greet them, confirm the service needed, and capture their details.</p><button className="btn btn-primary" onClick={next}>Answer the call →</button></div>}
-        {step === 1 && <div className="space-y-3"><h3 className="font-bold">Customer information</h3>
-          <Field label="Full name"><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="e.g. Sarah Johnson" /></Field>
-          <Field label="Phone"><input className="input" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="(470) 555-0000" /></Field>
-          <Field label="Email"><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@example.com" /></Field>
-          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(0)}>Back</button><button className="btn btn-primary" disabled={!f.name || !f.phone} onClick={next}>Continue →</button></div></div>}
-        {step === 2 && <div className="space-y-3"><h3 className="font-bold">Service & property information</h3>
-          <Field label="Service"><select className="input" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}>{SERVICES.map((s) => <option key={s.id} value={s.id}>{s.name}{s.custom ? " (custom estimate)" : ""}</option>)}</select></Field>
-          <Field label="City / service area"><select className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}>{SERVICE_AREAS.map((a) => <option key={a}>{a}</option>)}</select></Field>
-          <div className="grid grid-cols-3 gap-2">
-            <Field label="Bedrooms"><input className="input" type="number" min={0} value={f.beds} onChange={(e) => setF({ ...f, beds: +e.target.value })} /></Field>
-            <Field label="Bathrooms"><input className="input" type="number" min={0} value={f.baths} onChange={(e) => setF({ ...f, baths: +e.target.value })} /></Field>
-            <Field label="Frequency"><select className="input" value={f.freq} onChange={(e) => setF({ ...f, freq: e.target.value })}>{FREQUENCIES.map((x) => <option key={x}>{x}</option>)}</select></Field>
+      </ol>
+
+      {current === "Incoming inquiry" && (
+        <Card className="p-5 max-w-3xl">
+          <h3 className="font-bold mb-2">Incoming customer inquiry</h3>
+          <p className="text-sm text-slate-600 mb-4">A customer calls Clear Choice Home Cleaning Services at (470) 622-8884. Greet them, confirm the service, and ask for the property size. Ask for room sizes, or the customer's estimate of total square feet.</p>
+          <button className="btn btn-primary" onClick={() => setStep(1)}>Answer the call</button>
+        </Card>
+      )}
+
+      {current === "Customer details" && (
+        <Card className="p-5 max-w-3xl space-y-3">
+          <h3 className="font-bold">Customer details</h3>
+          <Field label="Full name"><input className="input" value={cust.name} onChange={(e) => setCust({ ...cust, name: e.target.value })} placeholder="e.g. Sarah Johnson" /></Field>
+          <div className="grid md:grid-cols-2 gap-3">
+            <Field label="Phone"><input className="input" value={cust.phone} onChange={(e) => setCust({ ...cust, phone: e.target.value })} placeholder="(470) 555-0000" /></Field>
+            <Field label="Email"><input className="input" value={cust.email} onChange={(e) => setCust({ ...cust, email: e.target.value })} placeholder="name@example.com" /></Field>
           </div>
-          <Field label="Special requirements"><input className="input" value={f.req} onChange={(e) => setF({ ...f, req: e.target.value })} placeholder="e.g. Inside oven, pet hair…" /></Field>
-          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(1)}>Back</button><button className="btn btn-primary" onClick={next}>Continue →</button></div></div>}
-        {step === 3 && <div><h3 className="font-bold mb-2">Pricing agreement</h3>
-          <p className="text-sm text-slate-600 mb-3">{svc.custom ? `${svc.name} is a custom project. The request goes to the approval queue, and no price is generated.` : `Routine estimate for ${svc.name}. Clear Choice reviews the details and confirms the agreed price with the customer. No price is quoted on the call.`}</p>
-          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(2)}>Back</button><button className="btn btn-primary" onClick={next}>Prepare estimate →</button></div></div>}
-        {step === 4 && <div><h3 className="font-bold mb-2">Estimate preparation</h3><p className="text-sm text-slate-600 mb-3">{svc.custom ? "Custom estimate request prepared for owner review." : `Routine estimate prepared for ${f.name}. The agreed price is entered after review.`}</p>
-          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(3)}>Back</button><button className="btn btn-primary" onClick={next}>Send estimate →</button></div></div>}
-        {step === 5 && <div><h3 className="font-bold mb-2">Custom quote approval</h3>
-          {svc.custom ? <div className="space-y-2"><p className="text-sm text-slate-600">Owner review required. As the receptionist, mark the approval status:</p>
-            <div className="flex gap-2">{["Pending", "Approved", "Rejected"].map((a) => <button key={a} className={`btn ${f.approval === a ? "btn-primary" : "btn-outline"}`} onClick={() => setF({ ...f, approval: a })}>{a}</button>)}</div></div>
-            : <p className="text-sm text-slate-600 mb-3">Routine estimate — no custom approval needed. The estimate is ready to send.</p>}
-          <div className="flex gap-2 mt-3"><button className="btn btn-outline" onClick={() => setStep(4)}>Back</button><button className="btn btn-primary" onClick={next}>Continue →</button></div></div>}
-        {step === 6 && <div className="space-y-3"><h3 className="font-bold">Appointment scheduling</h3>
+          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(0)}>Back</button><button className="btn btn-primary" disabled={!cust.name || !cust.phone} onClick={() => setStep(2)}>Continue</button></div>
+        </Card>
+      )}
+
+      {current === "Property & service" && (
+        <div className="space-y-3">
+          <Card className="p-4 max-w-3xl"><Field label="Special requirements"><input className="input" value={cust.req} onChange={(e) => setCust({ ...cust, req: e.target.value })} placeholder="e.g. pet hair, inside oven" /></Field></Card>
+          <EstimateBuilder value={est} onChange={setEst} rc={state.rateCard} showAvailability={false} footer={
+            <div className="flex gap-2 pt-1"><button className="btn btn-outline flex-1 justify-center" onClick={() => setStep(1)}>Back</button><button className="btn btn-primary flex-1 justify-center" disabled={est.rooms.length === 0 && !est.statedSqft} onClick={() => setStep(3)}>Prepare estimate</button></div>
+          } />
+        </div>
+      )}
+
+      {current === "Estimate" && (
+        <Card className="p-5 max-w-3xl">
+          <h3 className="font-bold mb-1">Estimate for {cust.name}</h3>
+          <p className="text-sm text-slate-600 mb-4">{svc.name} · {quote.sqft.toLocaleString()} sq ft · {est.beds} bed · {est.baths} bath · {est.frequency}</p>
+          {svc.custom ? (
+            <p className="text-sm bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-900">Custom project. No automatic price is calculated. The request goes to the owner approval queue.</p>
+          ) : quote.result.status === "priced" ? (
+            <>
+              <div className="rounded-lg border border-slate-200 p-4 mb-4">
+                <div className="text-xs text-slate-500">Estimated price</div>
+                <div className="text-3xl font-bold text-navy-900 tabular-nums">{money(quote.result.total ?? 0)}</div>
+                <p className="text-xs text-slate-500 mt-1">Clear Choice confirms the final price before booking.</p>
+              </div>
+              <p className="text-sm text-slate-700 mb-2">Read the estimate to the customer and ask if they would like to go ahead:</p>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm italic text-slate-700 mb-4">
+                “Based on {quote.sqft.toLocaleString()} square feet, the estimated price for {svc.name.toLowerCase()} is {money(quote.result.total ?? 0)}. Our team will confirm the final price before we book.”
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                <button className={`btn ${accepted === true ? "btn-primary" : "btn-outline"}`} onClick={() => setAccepted(true)}>Customer accepts</button>
+                <button className={`btn ${accepted === false ? "btn-danger" : "btn-outline"}`} onClick={() => setAccepted(false)}>Customer declines</button>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm bg-red-50 border border-red-200 rounded-lg p-3 text-red-800">{quote.result.note}</p>
+          )}
+          <div className="flex gap-2 mt-4"><button className="btn btn-outline" onClick={() => setStep(2)}>Back</button>
+            <button className="btn btn-primary" disabled={!svc.custom && quote.result.status === "priced" && accepted === null} onClick={() => setStep(step + 1)}>Continue</button></div>
+        </Card>
+      )}
+
+      {current === "Custom approval" && (
+        <Card className="p-5 max-w-3xl">
+          <h3 className="font-bold mb-2">Custom quote approval</h3>
+          <p className="text-sm text-slate-600 mb-3">Owner review is required. Record the approval decision:</p>
+          <div className="flex gap-2">{["Pending", "Approved", "Rejected"].map((a) => <button key={a} className={`btn ${approval === a ? "btn-primary" : "btn-outline"}`} onClick={() => setApproval(a)}>{a}</button>)}</div>
+          <div className="flex gap-2 mt-4"><button className="btn btn-outline" onClick={() => setStep(step - 1)}>Back</button><button className="btn btn-primary" onClick={() => setStep(step + 1)}>Continue</button></div>
+        </Card>
+      )}
+
+      {current === "Scheduling" && (
+        <Card className="p-5 max-w-3xl space-y-3">
+          <h3 className="font-bold">Appointment scheduling</h3>
+          {accepted === false && !svc.custom && <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">The customer declined the estimate, so no booking will be created.</p>}
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Date"><input className="input" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
-            <Field label="Time"><select className="input" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })}>{["9:00 AM", "11:00 AM", "1:00 PM", "3:00 PM"].map((t) => <option key={t}>{t}</option>)}</select></Field>
+            <Field label="Date"><input className="input" type="date" value={booking.date} onChange={(e) => setBooking({ ...booking, date: e.target.value })} /></Field>
+            <Field label="Time"><select className="input" value={booking.time} onChange={(e) => setBooking({ ...booking, time: e.target.value })}>{["9:00 AM", "11:00 AM", "1:00 PM", "3:00 PM"].map((t) => <option key={t}>{t}</option>)}</select></Field>
           </div>
           <p className="text-xs text-slate-500">Demo booking only. No appointment has been created in the client's actual Maidily account.</p>
-          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(5)}>Back</button><button className="btn btn-primary" disabled={!f.date} onClick={next}>Confirm booking →</button></div></div>}
-        {step === 7 && <div><h3 className="font-bold mb-2">Confirmation message</h3>
-          <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-sm mb-3">
-            “Hi {f.name.split(" ")[0]}, this is Clear Choice Home Cleaning Services confirming your {svc.name} on {f.date} at {f.time}. {svc.custom ? "Our team will follow up with your custom estimate shortly." : `Our team will confirm your pricing with you after review.`} Reply here or call us at (470) 622-8884. Thank you!” <span className="text-xs text-slate-500">(Sample message — demo only.)</span>
+          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(step - 1)}>Back</button><button className="btn btn-primary" disabled={!booking.date} onClick={() => setStep(step + 1)}>Continue</button></div>
+        </Card>
+      )}
+
+      {current === "Confirmation" && (
+        <Card className="p-5 max-w-3xl">
+          <h3 className="font-bold mb-2">Confirmation message (simulated)</h3>
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm mb-3">
+            “Hi {cust.name.split(" ")[0]}, this is Clear Choice Home Cleaning Services confirming your {svc.name}{booking.date && accepted ? ` on ${booking.date} at ${booking.time}` : ""}. {svc.custom ? "Our team will follow up with your custom estimate shortly." : "Reply here or call us at (470) 622-8884 with any questions."} Thank you!” <span className="text-xs text-slate-500">(Sample message — demo only.)</span>
           </div>
-          <p className="text-xs text-slate-500 mb-3">Follow-up status: reminder scheduled · review request will be generated after completion.</p>
-          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(6)}>Back</button><button className="btn btn-primary" onClick={finish}><CheckCircle2 size={14} /> Complete workflow</button></div></div>}
-      </Card>
-      <p className="text-xs text-slate-400 mt-3 flex items-center gap-1"><RotateCcw size={12} /> Tip: try the “Office & Workspace Cleaning” service to see the custom-approval path.</p>
+          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(step - 1)}>Back</button><button className="btn btn-primary" onClick={finish}><CheckCircle2 size={14} /> Complete workflow</button></div>
+        </Card>
+      )}
+      <p className="text-xs text-slate-400 mt-4 flex items-center gap-1"><RotateCcw size={12} /> Tip: choose “Office & Workspace Cleaning” to see the custom approval path.</p>
     </div>
   );
 }

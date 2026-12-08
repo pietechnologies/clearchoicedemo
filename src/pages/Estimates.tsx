@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { Plus, CheckCircle2, XCircle, Send, Trash2, ClipboardCheck, FilePlus2, Eye } from "lucide-react";
 import { useStore, uid } from "../store";
 import { Card, PageTitle, Badge, Empty, Modal, Field, statusTone, SimNote, useConfirm } from "../components";
-import { SERVICES, FREQUENCIES, ESTIMATE_STATUSES, PRICING_NOTE, moneyOrTBD, money } from "../data";
+import { SERVICES, ESTIMATE_STATUSES, PRICING_NOTE, moneyOrTBD, money } from "../data";
+import EstimateBuilder, { EMPTY_ESTIMATE, addEstimateWithLead } from "../estimator";
+import type { EstimateInput } from "../pricing";
 
 const OFFER_TONE: Record<string, string> = { "Not offered": "gray", Offered: "blue", Accepted: "green", Declined: "red" };
 
@@ -11,8 +13,8 @@ export default function Estimates({ go }: { go: (p: string) => void }) {
   const [status, setStatus] = useState("All");
   const [kind, setKind] = useState("All");
   const [creating, setCreating] = useState(false);
-  const blank = { customer: "", email: "", phone: "", service: SERVICES[0].id, sqft: 1500, beds: 3, baths: 2, freq: "One-time", req: "" };
-  const [f, setF] = useState(blank);
+  const [draft, setDraft] = useState<EstimateInput>(EMPTY_ESTIMATE);
+  const [cust, setCust] = useState({ name: "", phone: "", email: "" });
   const [reviewing, setReviewing] = useState<any>(null);
   const [offer, setOffer] = useState<number | "">("");
   const [editNotes, setEditNotes] = useState("");
@@ -23,20 +25,12 @@ export default function Estimates({ go }: { go: (p: string) => void }) {
     (status === "All" || e.status === status) && (kind === "All" || e.kind === kind)
   ), [state.estimates, status, kind]);
 
-  const svc = SERVICES.find((s) => s.id === f.service)!;
 
   function create() {
-    if (!f.customer.trim()) { toast("Customer name is required.", "err"); return; }
-    const isCustom = svc.custom;
-    const leadId = uid("lead");
-    const now = new Date().toISOString();
-    set((s) => ({
-      ...s,
-      leads: [{ id: leadId, name: f.customer, phone: f.phone || "(470) 555-0000", email: f.email, city: "Alpharetta, GA", service: svc.name, source: "Website", status: "Estimate Sent", handling: "Human", notes: "Created with estimate.", createdAt: now, history: [{ at: now, text: "Lead created with estimate." }] }, ...s.leads],
-      estimates: [{ id: uid("est"), leadId, customer: f.customer, service: svc.name, sqft: f.sqft, beds: f.beds, baths: f.baths, frequency: f.freq, requirements: f.req, offeredPrice: null, offerStatus: "Not offered", kind: isCustom ? "Custom" : "Routine", createdAt: now, notes: isCustom ? "Custom project — sent to approval queue." : "Routine estimate — enter the agreed price after review.", status: "Pending Review" }, ...s.estimates],
-    }));
-    setCreating(false); setF(blank);
-    toast(isCustom ? "Custom estimate sent to the approval queue." : "Estimate created. Enter the agreed price after review.");
+    if (!cust.name.trim()) { toast("Customer name is required.", "err"); return; }
+    const out = addEstimateWithLead(set, draft, state.rateCard, { name: cust.name, phone: cust.phone, email: cust.email, source: "Website", handling: "Human" });
+    setCreating(false); setDraft(EMPTY_ESTIMATE); setCust({ name: "", phone: "", email: "" });
+    toast(out.custom ? "Custom estimate sent to the approval queue. No price was generated." : out.priced != null ? `Estimate created at ${money(out.priced)}. Review it before the offer is sent.` : "Estimate created. Set the rate for this service on the Pricing Calculator to show a price.");
   }
 
   function openReview(e: any) { setReviewing(e); setOffer(e.offeredPrice ?? ""); setEditNotes(e.notes); setShowPreview(false); }
@@ -87,7 +81,7 @@ export default function Estimates({ go }: { go: (p: string) => void }) {
 
   return (
     <div className="fade-in">
-      <PageTitle title="Estimates & Quotations" sub="Estimates are created first. The agreed price is entered by Clear Choice after review, then sent to the customer." />
+      <PageTitle title="Estimates & Quotations" sub="Estimates are priced from the rate card and property size. Clear Choice reviews, confirms the price, then sends the offer." />
       <SimNote>{PRICING_NOTE}</SimNote>
       <div className="flex flex-wrap gap-2 mt-3 mb-4">
         <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)}><option>All</option>{ESTIMATE_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
@@ -121,26 +115,16 @@ export default function Estimates({ go }: { go: (p: string) => void }) {
         </Card>
       )}
 
-      <Modal open={creating} onClose={() => setCreating(false)} title="New Estimate">
-        <div className="space-y-3">
-          <div className="grid md:grid-cols-2 gap-2">
-            <Field label="Customer name *"><input className="input" value={f.customer} onChange={(e) => setF({ ...f, customer: e.target.value })} placeholder="e.g. Sarah Johnson" /></Field>
-            <Field label="Phone"><input className="input" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="(470) 555-0000" /></Field>
-            <Field label="Email"><input className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@example.com" /></Field>
-            <Field label="Cleaning type"><select className="input" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}>{SERVICES.map((s) => <option key={s.id} value={s.id}>{s.name}{s.custom ? " (custom)" : ""}</option>)}</select></Field>
+      <Modal open={creating} onClose={() => setCreating(false)} title="New Estimate" wide>
+        <div className="space-y-4">
+          <div className="grid md:grid-cols-3 gap-2">
+            <Field label="Customer name *"><input className="input" value={cust.name} onChange={(e) => setCust({ ...cust, name: e.target.value })} placeholder="e.g. Sarah Johnson" /></Field>
+            <Field label="Phone"><input className="input" value={cust.phone} onChange={(e) => setCust({ ...cust, phone: e.target.value })} placeholder="(470) 555-0000" /></Field>
+            <Field label="Email"><input className="input" value={cust.email} onChange={(e) => setCust({ ...cust, email: e.target.value })} placeholder="name@example.com" /></Field>
           </div>
-          <div className="grid grid-cols-4 gap-2">
-            <Field label="Sq ft"><input className="input" type="number" value={f.sqft} onChange={(e) => setF({ ...f, sqft: +e.target.value })} /></Field>
-            <Field label="Bedrooms"><input className="input" type="number" value={f.beds} onChange={(e) => setF({ ...f, beds: +e.target.value })} /></Field>
-            <Field label="Bathrooms"><input className="input" type="number" value={f.baths} onChange={(e) => setF({ ...f, baths: +e.target.value })} /></Field>
-            <Field label="Frequency"><select className="input" value={f.freq} onChange={(e) => setF({ ...f, freq: e.target.value })}>{FREQUENCIES.map((x) => <option key={x}>{x}</option>)}</select></Field>
-          </div>
-          <Field label="Additional requirements"><input className="input" value={f.req} onChange={(e) => setF({ ...f, req: e.target.value })} placeholder="e.g. Inside oven, pet hair…" /></Field>
-          <div className="bg-violet-50 border border-violet-200 rounded-lg p-3 text-sm text-violet-900">
-            {svc.custom ? "Custom project: this goes to the owner approval queue. No price is generated."
-              : "Routine estimate: created without a price. Clear Choice enters the agreed price after review."}
-          </div>
-          <div className="flex gap-2 justify-end"><button className="btn btn-outline" onClick={() => setCreating(false)}>Cancel</button><button className="btn btn-primary" onClick={create}>Create estimate</button></div>
+          <EstimateBuilder value={draft} onChange={setDraft} rc={state.rateCard} showAvailability={false} footer={
+            <div className="flex gap-2 pt-1"><button className="btn btn-outline flex-1 justify-center" onClick={() => setCreating(false)}>Cancel</button><button className="btn btn-primary flex-1 justify-center" onClick={create}>Create estimate</button></div>
+          } />
         </div>
       </Modal>
 
@@ -154,10 +138,10 @@ export default function Estimates({ go }: { go: (p: string) => void }) {
                 <p><b>Requirements:</b> {reviewing.requirements || "—"}</p>
                 <p><b>Status:</b> <Badge tone={statusTone(reviewing.status)}>{reviewing.status}</Badge> <Badge tone={OFFER_TONE[reviewing.offerStatus] || "gray"}>{reviewing.offerStatus}</Badge></p>
               </div>
-              <Field label="Agreed price offered to customer ($)">
-                <input className="input" type="number" min={0} step="0.01" value={offer} onChange={(e) => setOffer(e.target.value === "" ? "" : +e.target.value)} placeholder="Enter once agreed — leave blank until then" />
+              <Field label="Price offered to customer ($) — estimate pre-filled, adjust if the agreed price differs">
+                <input className="input" type="number" min={0} step="0.01" value={offer} onChange={(e) => setOffer(e.target.value === "" ? "" : +e.target.value)} placeholder="Enter the agreed price" />
               </Field>
-              <p className="text-xs text-slate-500">Leave blank until the price is agreed. Pricing is set by Clear Choice and the customer, not by TPT.</p>
+              <p className="text-xs text-slate-500">The estimate was calculated from the rate card when this estimate was created. Clear Choice confirms the final price before it is sent.</p>
               <Field label="Internal notes"><textarea className="input" rows={2} value={editNotes} onChange={(e) => setEditNotes(e.target.value)} /></Field>
               <div className="flex flex-wrap gap-2 pt-1">
                 <button className="btn btn-outline" onClick={() => setShowPreview(!showPreview)}><Eye size={14} /> {showPreview ? "Hide" : "Preview"} customer quote</button>

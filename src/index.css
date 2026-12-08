@@ -70,3 +70,10 @@ tbody tr:hover { background: #fafbfc; }
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Section headings and segmented controls used by the estimate builder */
+.section-h { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+.seg { display: inline-flex; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden; background: #fff; }
+.seg button { padding: 6px 12px; font-size: 12px; font-weight: 600; color: #475569; background: #fff; }
+.seg button + button { border-left: 1px solid #d1d5db; }
+.seg button.on { background: #4f46e5; color: #fff; }
