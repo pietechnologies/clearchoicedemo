@@ -1,0 +1,127 @@
+import { ReactNode, useState } from "react";
+import { X, AlertTriangle, CheckCircle2, Info, Download } from "lucide-react";
+import { useStore } from "./store";
+import { DEMO_NOTICE } from "./data";
+import { downloadCSV } from "./services";
+
+export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`card p-4 ${className}`}>{children}</div>;
+}
+
+export function PageTitle({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div className="mb-4">
+      <h1 className="text-xl font-extrabold tracking-tight">{title}</h1>
+      {sub && <p className="text-sm text-slate-500 mt-0.5">{sub}</p>}
+    </div>
+  );
+}
+
+export function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: string }) {
+  return (
+    <div className="card p-4">
+      <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className={`text-2xl font-extrabold mt-1 ${accent || ""}`}>{value}</div>
+      {sub && <div className="text-xs text-slate-500 mt-1">{sub}</div>}
+    </div>
+  );
+}
+
+export function Badge({ children, tone = "gray" }: { children: ReactNode; tone?: string }) {
+  return <span className={`badge badge-${tone}`}>{children}</span>;
+}
+
+export function statusTone(s: string): string {
+  const map: Record<string, string> = {
+    New: "blue", Contacted: "violet", Qualified: "violet", "Estimate Sent": "amber",
+    "Awaiting Approval": "amber", Booked: "green", Completed: "green", Lost: "red",
+    Draft: "gray", "Pending Review": "amber", "Awaiting Customer": "amber", Approved: "green",
+    Rejected: "red", "Converted to Booking": "green", Confirmed: "green", Pending: "amber",
+    Cancelled: "red", Rescheduled: "violet", Scheduled: "blue", Success: "green", Failed: "red",
+    Invalid: "red", "Review requested": "amber", Published: "green",
+  };
+  return map[s] || "gray";
+}
+
+export function Empty({ text }: { text: string }) {
+  return <div className="card p-8 text-center text-sm text-slate-500">{text}</div>;
+}
+
+export function DemoBanner() {
+  return (
+    <div className="bg-navy-900 text-white px-4 py-2 flex flex-wrap items-center gap-3 text-xs">
+      <span className="badge badge-amber">DEMO MODE</span>
+      <span className="flex-1 min-w-[220px]">{DEMO_NOTICE}</span>
+      <span className="hidden md:inline text-slate-300">Clear Choice Home Cleaning Services · Powered by The Pie Technologies (TPT)</span>
+    </div>
+  );
+}
+
+export function SimNote({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex gap-2 items-start bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
+      <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+      <div>{children}</div>
+    </div>
+  );
+}
+
+export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className={`bg-white rounded-2xl shadow-2xl w-full ${wide ? "max-w-3xl" : "max-w-lg"} max-h-[90vh] overflow-y-auto fade-in`} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-4 border-b border-slate-200 sticky top-0 bg-white">
+          <h2 className="font-bold">{title}</h2>
+          <button className="btn btn-ghost !p-1" onClick={onClose}><X size={18} /></button>
+        </div>
+        <div className="p-4">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Toasts() {
+  const { toasts } = useStore();
+  return (
+    <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 no-print">
+      {toasts.map((t) => (
+        <div key={t.id} className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm shadow-lg max-w-sm fade-in ${t.kind === "err" ? "bg-red-600 text-white" : t.kind === "info" ? "bg-navy-900 text-white" : "bg-emerald-600 text-white"}`}>
+          {t.kind === "err" ? <AlertTriangle size={16} className="mt-0.5" /> : t.kind === "info" ? <Info size={16} className="mt-0.5" /> : <CheckCircle2 size={16} className="mt-0.5" />}
+          <span>{t.msg}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <div><label className="label">{label}</label>{children}</div>;
+}
+
+export function CsvButton({ filename, rows, label = "Download CSV" }: { filename: string; rows: string[][]; label?: string }) {
+  const { toast } = useStore();
+  return (
+    <button className="btn btn-outline" onClick={() => { downloadCSV(filename, rows); toast("CSV downloaded."); }}>
+      <Download size={14} /> {label}
+    </button>
+  );
+}
+
+export function useConfirm() {
+  const [msg, setMsg] = useState<string | null>(null);
+  const confirm = (m: string) => new Promise<boolean>((resolve) => {
+    setMsg(m);
+    (window as any).__confirmResolve = resolve;
+  });
+  const node = (
+    <Modal open={!!msg} onClose={() => { setMsg(null); (window as any).__confirmResolve?.(false); }} title="Please confirm">
+      <p className="text-sm mb-4">{msg}</p>
+      <div className="flex gap-2 justify-end">
+        <button className="btn btn-outline" onClick={() => { setMsg(null); (window as any).__confirmResolve?.(false); }}>Cancel</button>
+        <button className="btn btn-danger" onClick={() => { setMsg(null); (window as any).__confirmResolve?.(true); }}>Confirm</button>
+      </div>
+    </Modal>
+  );
+  return { confirm, node };
+}
