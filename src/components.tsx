@@ -134,3 +134,25 @@ export function useConfirm() {
   );
   return { confirm, node };
 }
+
+export function GuideCaption({ title, explain, tryThis, onHide }: { title: string; explain: string; tryThis: string[]; onHide: () => void }) {
+  return (
+    <div className="fade-in mb-4 rounded-2xl p-[1px] bg-gradient-to-r from-violet-500 via-fuchsia-500 to-blue-500 shadow-lg">
+      <div className="rounded-2xl bg-white/95 px-4 py-3 flex gap-3 items-start">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center shrink-0 font-extrabold">?</div>
+        <div className="flex-1 min-w-0">
+          <div className="text-[10px] font-bold tracking-widest text-fuchsia-600 uppercase">Guide · {title}</div>
+          <p className="text-sm text-slate-700 mt-0.5">{explain}</p>
+          {tryThis.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {tryThis.map((t, i) => (
+                <li key={i} className="text-xs text-violet-800 flex gap-2"><span className="font-bold text-fuchsia-600">→</span>{t}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <button onClick={onHide} className="text-[11px] font-bold text-violet-700 hover:text-fuchsia-600 whitespace-nowrap">Hide guide</button>
+      </div>
+    </div>
+  );
+}
