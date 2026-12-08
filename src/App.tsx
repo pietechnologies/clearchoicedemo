@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Mic, PhoneCall, Users, FileText, CalendarDays, Plug, Megaphone, MapPin, Globe, BellRing, BarChart3, Scale, Settings, FileSignature, MonitorPlay, Menu, X, Home, RotateCcw } from "lucide-react";
+import { LayoutDashboard, Mic, PhoneCall, Users, FileText, CalendarDays, Plug, Megaphone, MapPin, Globe, BellRing, BarChart3, Scale, Settings, FileSignature, MonitorPlay, Menu, X, Home, RotateCcw, Receipt } from "lucide-react";
 import { useStore } from "./store";
 import { DemoBanner, Toasts, GuideCaption } from "./components";
 import { GUIDE } from "./guide";
@@ -9,6 +9,7 @@ import Receptionist from "./pages/Receptionist";
 import Calls from "./pages/Calls";
 import Leads from "./pages/Leads";
 import Estimates from "./pages/Estimates";
+import Invoices from "./pages/Invoices";
 import Bookings from "./pages/Bookings";
 import Maidily from "./pages/Maidily";
 import LSA from "./pages/LSA";
@@ -28,6 +29,7 @@ const NAV = [
   { id: "calls", label: "Calls & Conversations", icon: PhoneCall },
   { id: "leads", label: "Leads", icon: Users },
   { id: "estimates", label: "Estimates", icon: FileText },
+  { id: "invoices", label: "Invoices & Payments", icon: Receipt },
   { id: "bookings", label: "Bookings", icon: CalendarDays },
   { id: "maidily", label: "Maidily Integration", icon: Plug },
   { id: "lsa", label: "Google Local Services Ads", icon: Megaphone },
@@ -93,7 +95,8 @@ export default function App() {
       : page === "receptionist" ? <Receptionist go={go} />
       : page === "calls" ? <Calls />
       : page === "leads" ? <Leads />
-      : page === "estimates" ? <Estimates />
+      : page === "estimates" ? <Estimates go={go} />
+      : page === "invoices" ? <Invoices />
       : page === "bookings" ? <Bookings />
       : page === "maidily" ? <Maidily />
       : page === "lsa" ? <LSA />

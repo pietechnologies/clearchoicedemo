@@ -29,8 +29,8 @@ export const GUIDE: Record<string, GuideEntry> = {
   },
   estimates: {
     title: "Estimates & Approvals",
-    explain: "Routine estimates use DEMO PRICING. Commercial and post-construction projects never get an automatic price; they go to the owner's approval queue.",
-    tryThis: ["Click New Estimate, choose Standard Cleaning and see the demo price.", "Choose Office & Workspace Cleaning to see the custom approval path.", "Click Review on a pending custom estimate to approve, edit or reject it."],
+    explain: "Estimates are created first. Clear Choice enters the agreed price after review, then sends the offer. The customer's acceptance or decline is recorded here. No price is generated automatically.",
+    tryThis: ["Click New Estimate and create a routine estimate. It has no price until one is agreed.", "Open Review, enter an agreed price and click Preview customer quote.", "Choose Office & Workspace Cleaning to see the custom approval path."],
   },
   bookings: {
     title: "Booking Calendar",
@@ -66,6 +66,11 @@ export const GUIDE: Record<string, GuideEntry> = {
     title: "Reports & Analytics",
     explain: "Branded sample reports prepared by TPT. Costs are shown two ways: advertising-only, and fully loaded with the $799 monthly management fee.",
     tryThis: ["Change the date range.", "Switch to Acquisition Cost to compare the two cost views.", "Download the CSV or use Print / Save as PDF."],
+  },
+  invoices: {
+    title: "Invoices & Payments",
+    explain: "Invoices for new and repeat customers. Line amounts stay “To be confirmed” until the price is agreed. Payments are recorded by hand. Nothing is sent or charged in this demo.",
+    tryThis: ["Click New Invoice and tick “New customer” to create a customer record too.", "Open an invoice, enter the agreed amount and mark it as sent.", "Record a payment to see the Revenue Collected figure update on the Overview."],
   },
   compare: {
     title: "Human vs AI Comparison",

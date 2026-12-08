@@ -1,5 +1,5 @@
 // ── Clear Choice Home Cleaning Services — demo business data ─────────────────
-// All customer records, prices, and metrics are FICTIONAL demonstration data.
+// All customer records and metrics are FICTIONAL demonstration data. No prices are set in this demo.
 
 export const BUSINESS = {
   name: "Clear Choice Home Cleaning Services LLC",
@@ -20,18 +20,18 @@ export const DEMO_NOTICE =
   "Interactive demonstration using sample business data. External advertising, booking and customer-management connections are simulated unless explicitly marked as live.";
 
 export const SERVICES = [
-  { id: "standard", name: "Standard Cleaning", cat: "Residential", desc: "Routine maintenance cleaning: kitchens, bathrooms, bedrooms, living areas, dusting, floors, mirrors, trash.", demoBase: 150, demoPerBed: 25, demoPerBath: 20, custom: false },
-  { id: "deep", name: "Deep Cleaning", cat: "Residential", desc: "Detailed top-to-bottom clean including baseboards, inside cabinets, appliances, vents, and fixtures.", demoBase: 220, demoPerBed: 35, demoPerBath: 30, custom: false },
-  { id: "house", name: "House Cleaning", cat: "Residential", desc: "Full-home cleaning for single-family homes of any size.", demoBase: 150, demoPerBed: 25, demoPerBath: 20, custom: false },
-  { id: "apartment", name: "Apartment Cleaning", cat: "Residential", desc: "Cleaning for apartments and condos, including kitchen and bathroom sanitizing.", demoBase: 120, demoPerBed: 20, demoPerBath: 15, custom: false },
-  { id: "movein", name: "Move-In Cleaning", cat: "Residential", desc: "Empty-home clean before move-in: all rooms, cabinets, appliances, and fixtures.", demoBase: 240, demoPerBed: 40, demoPerBath: 35, custom: false },
-  { id: "moveout", name: "Move-Out Cleaning", cat: "Residential", desc: "Empty-home clean for move-out, including appliances, cabinets, and detail work.", demoBase: 240, demoPerBed: 40, demoPerBath: 35, custom: false },
-  { id: "recurring", name: "Recurring Cleaning", cat: "Residential", desc: "Scheduled weekly, biweekly, or monthly maintenance cleaning.", demoBase: 130, demoPerBed: 20, demoPerBath: 15, custom: false },
-  { id: "onetime", name: "One-Time Cleaning", cat: "Residential", desc: "Single-visit cleaning for special occasions or seasonal refreshes.", demoBase: 160, demoPerBed: 25, demoPerBath: 20, custom: false },
-  { id: "office", name: "Office & Workspace Cleaning", cat: "Commercial", desc: "Commercial office cleaning — requires project details and a custom estimate.", demoBase: 0, demoPerBed: 0, demoPerBath: 0, custom: true },
-  { id: "postcon", name: "Post-Construction Cleaning", cat: "Commercial", desc: "Post-construction cleanup — requires project details and a custom estimate.", demoBase: 0, demoPerBed: 0, demoPerBath: 0, custom: true },
-  { id: "realestate", name: "Real Estate Cleaning", cat: "Commercial", desc: "Show-ready cleaning for listings — requires project details and a custom estimate.", demoBase: 0, demoPerBed: 0, demoPerBath: 0, custom: true },
-  { id: "moving", name: "Moving-Related Cleaning", cat: "Commercial", desc: "Cleaning tied to moves and transitions — requires project details and a custom estimate.", demoBase: 0, demoPerBed: 0, demoPerBath: 0, custom: true },
+  { id: "standard", name: "Standard Cleaning", cat: "Residential", desc: "Routine maintenance cleaning: kitchens, bathrooms, bedrooms, living areas, dusting, floors, mirrors, trash.", custom: false },
+  { id: "deep", name: "Deep Cleaning", cat: "Residential", desc: "Detailed top-to-bottom clean including baseboards, inside cabinets, appliances, vents, and fixtures.", custom: false },
+  { id: "house", name: "House Cleaning", cat: "Residential", desc: "Full-home cleaning for single-family homes of any size.", custom: false },
+  { id: "apartment", name: "Apartment Cleaning", cat: "Residential", desc: "Cleaning for apartments and condos, including kitchen and bathroom sanitizing.", custom: false },
+  { id: "movein", name: "Move-In Cleaning", cat: "Residential", desc: "Empty-home clean before move-in: all rooms, cabinets, appliances, and fixtures.", custom: false },
+  { id: "moveout", name: "Move-Out Cleaning", cat: "Residential", desc: "Empty-home clean for move-out, including appliances, cabinets, and detail work.", custom: false },
+  { id: "recurring", name: "Recurring Cleaning", cat: "Residential", desc: "Scheduled weekly, biweekly, or monthly maintenance cleaning.", custom: false },
+  { id: "onetime", name: "One-Time Cleaning", cat: "Residential", desc: "Single-visit cleaning for special occasions or seasonal refreshes.", custom: false },
+  { id: "office", name: "Office & Workspace Cleaning", cat: "Commercial", desc: "Commercial office cleaning — requires project details and a custom estimate.", custom: true },
+  { id: "postcon", name: "Post-Construction Cleaning", cat: "Commercial", desc: "Post-construction cleanup — requires project details and a custom estimate.", custom: true },
+  { id: "realestate", name: "Real Estate Cleaning", cat: "Commercial", desc: "Show-ready cleaning for listings — requires project details and a custom estimate.", custom: true },
+  { id: "moving", name: "Moving-Related Cleaning", cat: "Commercial", desc: "Cleaning tied to moves and transitions — requires project details and a custom estimate.", custom: true },
 ];
 
 export const SERVICE_AREAS = [
@@ -41,8 +41,9 @@ export const SERVICE_AREAS = [
   "Atlanta, GA", "Sugar Hill, GA", "Berkeley Lake, GA", "Mountain Park, GA", "Crabapple, GA",
 ];
 
-export const DEMO_PRICING_NOTE =
-  "DEMO PRICING — Sample prices shown are demonstration prices only, not actual Clear Choice prices. The AI receptionist never invents a price; custom projects always go to the approval queue.";
+export const PRICING_NOTE =
+  "Pricing is not set in this demo. Clear Choice confirms the final price with each customer after review and agreement. The AI receptionist never quotes a price.";
+export const DEMO_PRICING_NOTE = PRICING_NOTE;
 
 export const FREQUENCIES = ["One-time", "Weekly", "Biweekly", "Monthly", "Custom / TBD"];
 
@@ -77,13 +78,13 @@ Service areas: Alpharetta, Milton, Cumming, Suwanee, Roswell, Johns Creek, Dunwo
 Rules:
 - Always ask for city or ZIP and check service area. If unconfirmed, offer to have the team verify. Never promise availability just because a city is listed.
 - Collect: name, phone, email, service type, property size, bedrooms, bathrooms, frequency, service address, scheduling preferences, special requirements.
-- NEVER invent actual prices, cleaner availability, confirmed appointment slots, reviews, discounts, guarantees, or policies. Use only configured demo pricing and label it DEMO PRICING.
-- For commercial / post-construction / custom projects, collect project details and request a custom estimate approval. Never auto-generate a final price for custom projects.
+- NEVER state or invent prices, cleaner availability, confirmed appointment slots, reviews, discounts, guarantees, or policies. Pricing is confirmed by Clear Choice after review; say so.
+- For commercial / post-construction / custom projects, collect project details and request a custom estimate approval. Never generate a price.
 - Use tools to create leads, generate routine estimates, request custom estimate approval, check simulated availability, create simulated bookings, schedule follow-ups, mark missed calls, and request human assistance. A booking is successful only after the booking tool returns success.
 - Be friendly, professional, confident, and natural in American English. Keep responses concise.`;
 
 export const SCENARIOS = [
-  { id: "s1", title: "Scenario 1 — Standard cleaning, Alpharetta", customer: "Homeowner in Alpharetta", service: "Standard Cleaning", area: "Alpharetta, GA", flow: "AI routine estimate → booking", desc: "A homeowner requests standard cleaning. The AI qualifies, checks the service area, gives a demo-priced routine estimate, and books." },
+  { id: "s1", title: "Scenario 1 — Standard cleaning, Alpharetta", customer: "Homeowner in Alpharetta", service: "Standard Cleaning", area: "Alpharetta, GA", flow: "AI routine estimate → booking", desc: "A homeowner requests standard cleaning. The AI qualifies, checks the service area, gives a routine estimate (price confirmed after review), and books." },
   { id: "s2", title: "Scenario 2 — Deep cleaning, Roswell", customer: "Homeowner in Roswell", service: "Deep Cleaning", area: "Roswell, GA", flow: "AI routine estimate → booking", desc: "A Roswell homeowner wants a deep clean. The AI collects bedrooms/bathrooms and generates a routine estimate." },
   { id: "s3", title: "Scenario 3 — Move-out cleaning, Johns Creek", customer: "Renter in Johns Creek", service: "Move-Out Cleaning", area: "Johns Creek, GA", flow: "AI routine estimate → booking", desc: "A Johns Creek renter needs a move-out clean before their lease ends." },
   { id: "s4", title: "Scenario 4 — Recurring biweekly, Cumming", customer: "Homeowner in Cumming", service: "Recurring Cleaning", area: "Cumming, GA", flow: "AI routine estimate → recurring booking", desc: "A Cumming customer wants biweekly recurring cleaning." },
@@ -95,8 +96,11 @@ export const SCENARIOS = [
 
 // ── Types ────────────────────────────────────────────────────────────────────
 export interface Lead { id: string; name: string; phone: string; email: string; city: string; service: string; source: string; status: string; handling: string; notes: string; createdAt: string; history: { at: string; text: string }[]; }
-export interface Estimate { id: string; leadId: string; customer: string; service: string; sqft: number; beds: number; baths: number; frequency: string; requirements: string; total: number; status: string; kind: "Routine" | "Custom"; createdAt: string; notes: string; }
+export interface Estimate { id: string; leadId: string; customer: string; service: string; sqft: number; beds: number; baths: number; frequency: string; requirements: string; offeredPrice: number | null; offerStatus: string; status: string; kind: "Routine" | "Custom"; createdAt: string; notes: string; }
 export interface Booking { id: string; leadId: string; customer: string; service: string; date: string; time: string; cleaner: string; status: string; address: string; notes: string; }
+export interface InvoiceLine { description: string; amount: number | null; }
+export interface Payment { id: string; amount: number; at: string; method: string; }
+export interface Invoice { id: string; number: string; customer: string; email: string; phone: string; leadId: string; estimateId: string; service: string; newCustomer: boolean; issuedAt: string; dueAt: string; lineItems: InvoiceLine[]; status: string; payments: Payment[]; notes: string; }
 export interface CallRec { id: string; caller: string; phone: string; at: string; duration: string; method: string; outcome: string; transcript: string; recording: string; leadId: string; }
 export interface FollowUp { id: string; title: string; kind: string; leadId: string; due: string; status: string; message: string; }
 export interface LsaLead { id: string; name: string; phone: string; service: string; city: string; status: string; notes: string; at: string; }
@@ -104,7 +108,7 @@ export interface SyncLog { id: string; at: string; action: string; detail: strin
 
 export interface DemoState {
   leads: Lead[]; estimates: Estimate[]; bookings: Booking[]; calls: CallRec[];
-  followups: FollowUp[]; lsaLeads: LsaLead[]; syncLogs: SyncLog[];
+  followups: FollowUp[]; lsaLeads: LsaLead[]; syncLogs: SyncLog[]; invoices: Invoice[];
   areas: string[]; lastSync: string; lsaBudget: number; lsaSpend: number;
   posts: { id: string; title: string; body: string; when: string; status: string }[];
   reviewDrafts: { id: string; review: string; draft: string; status: string }[];
@@ -155,7 +159,6 @@ export function buildSeed(): DemoState {
   for (let i = 0; i < 65; i++) {
     const svc = pick(SERVICES, i);
     const beds = 2 + (i % 4), baths = 1 + (i % 3);
-    const total = svc.custom ? 0 : svc.demoBase + beds * svc.demoPerBed + baths * svc.demoPerBath;
     let status = "Awaiting Customer";
     if (i < 38) status = "Approved";
     if (i < 30) status = "Converted to Booking";
@@ -165,8 +168,8 @@ export function buildSeed(): DemoState {
       id: `est-${i + 1}`, leadId: `lead-${i + 1}`, customer: leads[i].name, service: svc.name,
       sqft: 1200 + (i % 6) * 400, beds, baths, frequency: pick(FREQUENCIES, i),
       requirements: i % 4 === 0 ? "Inside oven and fridge." : i % 4 === 1 ? "Pet hair focus." : "",
-      total, status, kind: svc.custom ? "Custom" : "Routine", createdAt: iso(28 - (i % 28), 11),
-      notes: svc.custom ? "Custom project — awaiting owner approval (demo)." : "Routine estimate from demo pricing.",
+      offeredPrice: null, offerStatus: "Not offered", status, kind: svc.custom ? "Custom" : "Routine", createdAt: iso(28 - (i % 28), 11),
+      notes: svc.custom ? "Custom project — awaiting owner approval (demo)." : "Routine estimate — price to be confirmed after review.",
     });
   }
   // 30 booked jobs, 24 completed
@@ -220,8 +223,22 @@ export function buildSeed(): DemoState {
     });
   }
 
+  // Invoices for completed jobs. Amounts are left blank until the owner agrees pricing.
+  const invoices: Invoice[] = [];
+  for (let i = 0; i < 24; i++) {
+    const lead = leads[i];
+    invoices.push({
+      id: `inv-${i + 1}`, number: `INV-${1001 + i}`, customer: lead.name, email: lead.email, phone: lead.phone,
+      leadId: lead.id, estimateId: `est-${i + 1}`, service: lead.service, newCustomer: i < 18,
+      issuedAt: iso(3 + (i % 10), 17), dueAt: iso(-11 + (i % 10), 17),
+      lineItems: [{ description: lead.service, amount: null }],
+      status: "Draft", payments: [],
+      notes: i < 18 ? "New customer — create customer record on first invoice (demo)." : "Repeat customer (demo).",
+    });
+  }
+
   return {
-    leads, estimates, bookings, calls, followups, lsaLeads,
+    leads, estimates, bookings, calls, followups, lsaLeads, invoices,
     syncLogs: [
       { id: "log-1", at: iso(0, 8), action: "Connection test", detail: "Mock Maidily endpoint responded in 42ms (SIMULATED).", status: "Success" },
       { id: "log-2", at: iso(0, 8), action: "Sync Customers", detail: "120 demo customers checked · 0 changes (SIMULATED).", status: "Success" },
@@ -242,10 +259,8 @@ export function buildSeed(): DemoState {
   };
 }
 
-export function calcEstimate(serviceId: string, beds: number, baths: number) {
-  const s = SERVICES.find((x) => x.id === serviceId);
-  if (!s || s.custom) return 0;
-  return s.demoBase + beds * s.demoPerBed + baths * s.demoPerBath;
-}
 
-export const money = (n: number) => "$" + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+export const money = (n: number) => "$" + n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+export const moneyOrTBD = (n: number | null | undefined) => (n == null ? "To be confirmed" : money(n));
+export const invoiceTotal = (inv: Invoice) => inv.lineItems.every((l) => l.amount != null) ? inv.lineItems.reduce((a, l) => a + (l.amount as number), 0) : null;
+export const invoicePaid = (inv: Invoice) => inv.payments.reduce((a, p) => a + p.amount, 0);

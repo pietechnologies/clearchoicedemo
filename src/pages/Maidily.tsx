@@ -3,7 +3,7 @@ import { Plug, RefreshCw, Users, Briefcase, CalendarCheck, Search, UserPlus, Scr
 import { useStore, uid } from "../store";
 import { Card, PageTitle, Badge, SimNote, Stat } from "../components";
 import { MaidilyService } from "../services";
-import { BUSINESS, SERVICES } from "../data";
+import { BUSINESS, SERVICES, moneyOrTBD, invoiceTotal, invoicePaid } from "../data";
 
 export default function Maidily() {
   const { state, set, toast } = useStore();
@@ -43,7 +43,7 @@ export default function Maidily() {
   }
 
   const jobs = state.bookings.slice(0, 8);
-  const invoiceRows = state.estimates.filter((e) => e.status === "Approved").slice(0, 6);
+  const invoiceRows = state.invoices.slice(0, 6);
 
   return (
     <div className="fade-in">
@@ -88,7 +88,7 @@ export default function Maidily() {
               [FileText, "Estimate workflow", "Routine demo estimate → customer approval → approved quote"],
               [CalendarCheck, "Schedule synchronization", "Availability checked → appointment placed on calendar"],
               [Briefcase, "Job synchronization", "Job status: Scheduled → In Progress → Completed"],
-              [Receipt, "Invoice workflow", "Invoice drafted from completed job (demo amount)"],
+              [Receipt, "Invoice workflow", "Invoice drafted from completed job (amount set when agreed)"],
               [CreditCard, "Payment status", "Payment recorded: Unpaid / Partial / Paid (demo)"],
             ].map(([Icon, t, d]: any, i) => (
               <li key={i} className="flex gap-3 items-start"><div className="w-7 h-7 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0"><Icon size={14} /></div><div><b>{t}</b><div className="text-xs text-slate-500">{d}</div></div></li>
@@ -105,7 +105,7 @@ export default function Maidily() {
           {invoiceRows.length === 0 ? <p className="text-sm text-slate-400">No approved estimates yet.</p> : (
             <table className="w-full text-xs">
               <thead><tr><th className="th">Customer</th><th className="th">Amount</th><th className="th">Invoice</th><th className="th">Payment</th></tr></thead>
-              <tbody>{invoiceRows.map((e, i) => <tr key={e.id}><td className="td">{e.customer}</td><td className="td">${e.total || 0}</td><td className="td">INV-DEMO-{1000 + i}</td><td className="td"><Badge tone={i % 3 === 0 ? "green" : "amber"}>{i % 3 === 0 ? "Paid (demo)" : "Pending (demo)"}</Badge></td></tr>)}</tbody>
+              <tbody>{invoiceRows.map((inv) => <tr key={inv.id}><td className="td">{inv.customer}</td><td className="td">{moneyOrTBD(invoiceTotal(inv))}</td><td className="td">{inv.number}</td><td className="td"><Badge tone={invoicePaid(inv) > 0 ? "green" : "amber"}>{invoicePaid(inv) > 0 ? "Payment recorded (demo)" : "Unpaid (demo)"}</Badge></td></tr>)}</tbody>
             </table>
           )}
         </Card>

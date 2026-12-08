@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import { DemoState, buildSeed } from "./data";
 
-const KEY = "clearchoice-demo-v1";
+const KEY = "clearchoice-demo-v2";
 
 interface StoreCtx {
   state: DemoState;

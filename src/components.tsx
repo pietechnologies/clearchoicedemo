@@ -1,4 +1,5 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, AlertTriangle, CheckCircle2, Info, Download } from "lucide-react";
 import { useStore } from "./store";
 import { DEMO_NOTICE } from "./data";
@@ -76,17 +77,32 @@ export function SimNote({ children }: { children: ReactNode }) {
 }
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [open, onClose]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div className={`bg-white rounded-2xl shadow-2xl w-full ${wide ? "max-w-3xl" : "max-w-lg"} max-h-[90vh] overflow-y-auto fade-in`} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between p-4 border-b border-slate-200 sticky top-0 bg-white">
-          <h2 className="font-bold">{title}</h2>
-          <button className="btn btn-ghost !p-1" onClick={onClose}><X size={18} /></button>
+  // Rendered in a portal so it always centres in the browser window, above the sidebar and header.
+  return createPortal(
+    <div className="fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 lg:pl-72 fade-in" onMouseDown={onClose} role="presentation">
+      <div
+        role="dialog" aria-modal="true" aria-label={title}
+        className={`relative w-full ${wide ? "max-w-3xl" : "max-w-xl"} max-h-[88vh] flex flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-violet-200 overflow-hidden`}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="h-1 w-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-blue-500" />
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-violet-100">
+          <h2 className="font-extrabold text-navy-900 tracking-tight">{title}</h2>
+          <button aria-label="Close" className="w-8 h-8 rounded-lg text-slate-500 hover:bg-violet-50 hover:text-violet-700 flex items-center justify-center" onClick={onClose}><X size={18} /></button>
         </div>
-        <div className="p-4">{children}</div>
+        <div className="p-5 overflow-y-auto">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

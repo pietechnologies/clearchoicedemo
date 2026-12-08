@@ -29,7 +29,7 @@ export default function Reports() {
     const completed = bookings.filter((b) => b.status === "Completed").length;
     const newCust = leads.filter((l) => l.status === "Completed").length;
     const repeat = Math.max(0, Math.round(newCust * 0.25));
-    const revenue = approved.reduce((a, e) => a + (e.total || 0), 0);
+    const revenue = state.invoices.reduce((a, i) => a + i.payments.filter((p) => inR(p.at)).reduce((x, p) => x + p.amount, 0), 0);
     const lsa = state.lsaLeads.filter((l) => inR(l.at));
     const lsaLeads = lsa.length;
     const lsaSpend = state.lsaSpend * (range ? Math.min(1, range / 30) : 1);
@@ -54,7 +54,7 @@ export default function Reports() {
     ["Total calls", String(m.calls)], ["Calls answered", String(m.answered)], ["Missed calls", String(m.missed)],
     ["New leads", String(m.leads)], ["Estimates generated", String(m.ests)], ["Estimates approved", String(m.approved)],
     ["Jobs booked", String(m.booked)], ["Jobs completed", String(m.completed)], ["New paying customers", String(m.newCust)],
-    ["Revenue collected (demo)", money(m.revenue)], ["LSA expenditure (sample)", money(Math.round(m.lsaSpend))], ["LSA leads (sample)", String(m.lsaLeads)],
+    ["Revenue collected (recorded payments)", money(m.revenue)], ["LSA expenditure (sample)", money(Math.round(m.lsaSpend))], ["LSA leads (sample)", String(m.lsaLeads)],
     ["Organic leads", String(m.organic)], ["Google Business Profile leads", String(m.gbp)],
     ["Cost per lead (advertising only)", money(Math.round(m.cpl))], ["Cost per lead (fully loaded, incl. $799 TPT fee)", money(Math.round(m.cplFull))],
     ["Cost per booked job (advertising only)", money(Math.round(m.cpbAd))], ["Cost per booked job (fully loaded)", money(Math.round(m.cpbFull))],
@@ -101,7 +101,7 @@ export default function Reports() {
               <Stat label="Jobs booked" value={String(m.booked)} />
               <Stat label="Jobs completed" value={String(m.completed)} />
               <Stat label="New paying customers" value={String(m.newCust)} />
-              <Stat label="Revenue collected (demo)" value={money(m.revenue)} />
+              <Stat label="Revenue collected (recorded)" value={money(m.revenue)} />
             </div>
           )}
           {reportTab === "mkt" && (

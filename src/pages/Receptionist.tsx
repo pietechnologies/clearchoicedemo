@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Phone, PhoneOff, Mic, MicOff, Bot, User, Settings, Send, CheckCircle2, AlertTriangle, Loader2, Play, RotateCcw } from "lucide-react";
 import { useStore, uid } from "../store";
 import { Card, PageTitle, Badge, Field, SimNote, Modal } from "../components";
-import { BUSINESS, SERVICES, SERVICE_AREAS, FREQUENCIES, SCENARIOS, calcEstimate, DEMO_PRICING_NOTE, money } from "../data";
+import { BUSINESS, SERVICES, SERVICE_AREAS, FREQUENCIES, SCENARIOS, PRICING_NOTE } from "../data";
 import { VapiService } from "../services";
 
 type Msg = { who: "ai" | "customer" | "system"; text: string };
@@ -112,9 +112,7 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       if (svcObj?.custom) {
         push("ai", `Thank you. For ${ex.service}, I can't give a final price over the phone — I'll collect your project details and send a custom estimate request to our team for review. Could you tell me a bit about the project (size, timeline, special requirements)?`);
       } else {
-        const total = calcEstimate(svcId, parseInt(ex.beds), parseInt(ex.baths));
-        push("ai", `For a ${ex.service} with ${ex.beds} bedrooms and ${ex.baths} bathrooms, our DEMO sample price is ${money(total)}. This is a demonstration price, not a confirmed quote — our team will confirm your final estimate. Would you like me to check availability and book a time?`);
-        ex.price = money(total);
+        push("ai", `Thank you. I've noted a ${ex.service} for ${ex.beds} bedrooms and ${ex.baths} bathrooms. Our team reviews every property and confirms the final price with you before anything is booked. Would you like me to check availability and schedule a time?`);
       }
       setExtracted(ex); return;
     }
@@ -122,13 +120,12 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       const leadId = uid("lead");
       const svcId = SERVICES.find((s) => s.name === ex.service)?.id || "standard";
       const svcObj = SERVICES.find((s) => s.id === svcId);
-      const total = svcObj?.custom ? 0 : calcEstimate(svcId, parseInt(ex.beds || "3"), parseInt(ex.baths || "2"));
       const d = new Date(); d.setDate(d.getDate() + 3);
       const date = d.toISOString().slice(0, 10);
       set((s) => ({
         ...s,
         leads: [{ id: leadId, name: ex.name || "Simulated customer", phone: ex.phone || "(470) 555-0100", email: "", city: ex.city || "Alpharetta, GA", service: ex.service || "Standard Cleaning", source: "Phone Calls", status: "Booked", handling: "AI", notes: "Created by AI receptionist (simulated call).", createdAt: new Date().toISOString(), history: [{ at: new Date().toISOString(), text: "Lead created by AI receptionist." }] }, ...s.leads],
-        estimates: [{ id: uid("est"), leadId, customer: ex.name || "Simulated customer", service: ex.service || "Standard Cleaning", sqft: 1500, beds: parseInt(ex.beds || "3"), baths: parseInt(ex.baths || "2"), frequency: "One-time", requirements: "", total, status: svcObj?.custom ? "Pending Review" : "Approved", kind: svcObj?.custom ? "Custom" : "Routine", createdAt: new Date().toISOString(), notes: svcObj?.custom ? "Custom estimate requested via AI call." : "Routine estimate from AI call (demo pricing)." }, ...s.estimates],
+        estimates: [{ id: uid("est"), leadId, customer: ex.name || "Simulated customer", service: ex.service || "Standard Cleaning", sqft: 1500, beds: parseInt(ex.beds || "3"), baths: parseInt(ex.baths || "2"), frequency: "One-time", requirements: "", offeredPrice: null, offerStatus: "Not offered", status: svcObj?.custom ? "Pending Review" : "Approved", kind: svcObj?.custom ? "Custom" : "Routine", createdAt: new Date().toISOString(), notes: svcObj?.custom ? "Custom estimate requested via AI call." : "Routine estimate from AI call (price to be confirmed after review)." }, ...s.estimates],
         bookings: svcObj?.custom ? s.bookings : [{ id: uid("bk"), leadId, customer: ex.name || "Simulated customer", service: ex.service || "Standard Cleaning", date, time: "9:00 AM", cleaner: "Unassigned", status: "Confirmed", address: ex.city || "Alpharetta, GA", notes: "Booked via AI receptionist (simulated). Demo booking only." }, ...s.bookings],
         followups: [{ id: uid("fu"), title: `Booking reminder — ${ex.name || "Simulated customer"}`, kind: "Booking reminder", leadId, due: new Date().toISOString(), status: "Scheduled", message: `Hi ${ex.name || "there"}, this is Clear Choice Home Cleaning Services confirming your ${ex.service || "cleaning"} on ${date} at 9:00 AM. Reply here or call (470) 622-8884. (Sample message — demo only.)` }, ...s.followups],
       }));
@@ -145,7 +142,7 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
       return;
     }
     if (t.includes("price") || t.includes("cost") || t.includes("quote")) {
-      push("ai", `Our final prices depend on your property and service type. For routine residential cleans I can share a demo sample price once I know your bedrooms and bathrooms. For commercial or post-construction projects, our team prepares a custom estimate. How many bedrooms and bathrooms does your property have?`);
+      push("ai", `Pricing depends on your property and the service you need. Our team reviews your details and confirms the final price with you before anything is booked. How many bedrooms and bathrooms does your property have?`);
       return;
     }
     if (t.includes("hours") || t.includes("open")) { push("ai", `We're open Monday through Sunday, 9:00 AM to 6:00 PM Eastern Time. You can also reach us at (470) 622-8884 or ${BUSINESS.email}.`); return; }
@@ -281,18 +278,19 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
             <Card>
               <h3 className="font-bold text-sm mb-2">AI Tools / Actions</h3>
               <ul className="text-xs space-y-1 text-slate-600">
-                {["Capture customer details", "Create lead", "Check demo pricing", "Generate routine estimate", "Request custom estimate approval", "Check simulated availability", "Create simulated booking", "Schedule follow-up", "Mark missed call", "Request human assistance"].map((a) => (
+                {["Capture customer details", "Create lead", "Confirm pricing with team", "Generate routine estimate", "Request custom estimate approval", "Check simulated availability", "Create simulated booking", "Schedule follow-up", "Mark missed call", "Request human assistance"].map((a) => (
                   <li key={a} className="flex items-center gap-1"><CheckCircle2 size={12} className="text-emerald-600" /> {a}</li>
                 ))}
               </ul>
               <p className="text-[11px] text-slate-500 mt-2">A booking is successful only after the demo booking action returns success. The AI never invents prices or approvals.</p>
             </Card>
             <Card>
-              <h3 className="font-bold text-sm mb-2">Demo Pricing (sample only)</h3>
-              <p className="text-[11px] text-amber-700 font-semibold mb-2">{DEMO_PRICING_NOTE}</p>
-              <ul className="text-xs space-y-1">
-                {SERVICES.filter((s) => !s.custom).map((s) => <li key={s.id} className="flex justify-between"><span>{s.name}</span><b>{money(s.demoBase)} base</b></li>)}
-                {SERVICES.filter((s) => s.custom).map((s) => <li key={s.id} className="flex justify-between text-slate-500"><span>{s.name}</span><span>Custom estimate</span></li>)}
+              <h3 className="font-bold text-sm mb-2">Pricing Policy</h3>
+              <p className="text-[11px] text-amber-800 font-semibold mb-2">{PRICING_NOTE}</p>
+              <ul className="text-xs space-y-1 text-slate-600 list-disc pl-4">
+                <li>Routine services: price confirmed after review.</li>
+                <li>Commercial and post-construction: custom estimate approval.</li>
+                <li>The AI never states a price.</li>
               </ul>
             </Card>
           </div>
@@ -322,26 +320,24 @@ export default function Receptionist({ go }: { go: (p: string) => void }) {
 function HumanWorkflow({ go }: { go: (p: string) => void }) {
   const { set, toast } = useStore();
   const [step, setStep] = useState(0);
-  const [f, setF] = useState({ name: "", phone: "", email: "", service: "standard", city: "Alpharetta, GA", beds: 3, baths: 2, freq: "One-time", req: "", date: "", time: "9:00 AM", price: 0, approval: "Pending" });
-  const steps = ["Incoming Inquiry", "Customer Info", "Service & Property", "Pricing Lookup", "Estimate", "Custom Approval", "Scheduling", "Confirmation"];
+  const [f, setF] = useState({ name: "", phone: "", email: "", service: "standard", city: "Alpharetta, GA", beds: 3, baths: 2, freq: "One-time", req: "", date: "", time: "9:00 AM", approval: "Pending" });
+  const steps = ["Incoming Inquiry", "Customer Info", "Service & Property", "Pricing Agreement", "Estimate", "Custom Approval", "Scheduling", "Confirmation"];
   const svc = SERVICES.find((s) => s.id === f.service)!;
 
   function next() {
-    if (step === 3) setF((x) => ({ ...x, price: calcEstimate(x.service, x.beds, x.baths) }));
     setStep((s) => Math.min(s + 1, steps.length - 1));
   }
   function finish() {
     const leadId = uid("lead");
-    const total = svc.custom ? 0 : f.price;
     set((s) => ({
       ...s,
       leads: [{ id: leadId, name: f.name, phone: f.phone, email: f.email, city: f.city, service: svc.name, source: "Phone Calls", status: "Booked", handling: "Human", notes: "Completed via human workflow simulation.", createdAt: new Date().toISOString(), history: [{ at: new Date().toISOString(), text: "Lead created via human workflow." }] }, ...s.leads],
-      estimates: [{ id: uid("est"), leadId, customer: f.name, service: svc.name, sqft: 1500, beds: f.beds, baths: f.baths, frequency: f.freq, requirements: f.req, total, status: svc.custom ? "Pending Review" : "Approved", kind: svc.custom ? "Custom" : "Routine", createdAt: new Date().toISOString(), notes: "Human workflow estimate." }, ...s.estimates],
+      estimates: [{ id: uid("est"), leadId, customer: f.name, service: svc.name, sqft: 1500, beds: f.beds, baths: f.baths, frequency: f.freq, requirements: f.req, offeredPrice: null, offerStatus: "Not offered", status: svc.custom ? "Pending Review" : "Approved", kind: svc.custom ? "Custom" : "Routine", createdAt: new Date().toISOString(), notes: "Human workflow estimate." }, ...s.estimates],
       bookings: svc.custom ? s.bookings : [{ id: uid("bk"), leadId, customer: f.name, service: svc.name, date: f.date, time: f.time, cleaner: "Unassigned", status: "Confirmed", address: f.city, notes: "Booked via human workflow simulation. Demo booking only." }, ...s.bookings],
       followups: [{ id: uid("fu"), title: `Follow-up — ${f.name}`, kind: "Booking reminder", leadId, due: new Date().toISOString(), status: "Scheduled", message: `Hi ${f.name.split(" ")[0]}, this is Clear Choice Home Cleaning Services confirming your ${svc.name}. (Sample message — demo only.)` }, ...s.followups],
     }));
     toast("Human workflow completed — lead, estimate, and booking created (demo).");
-    setStep(0); setF({ name: "", phone: "", email: "", service: "standard", city: "Alpharetta, GA", beds: 3, baths: 2, freq: "One-time", req: "", date: "", time: "9:00 AM", price: 0, approval: "Pending" });
+    setStep(0); setF({ name: "", phone: "", email: "", service: "standard", city: "Alpharetta, GA", beds: 3, baths: 2, freq: "One-time", req: "", date: "", time: "9:00 AM", approval: "Pending" });
     go("bookings");
   }
 
@@ -369,11 +365,11 @@ function HumanWorkflow({ go }: { go: (p: string) => void }) {
             <Field label="Frequency"><select className="input" value={f.freq} onChange={(e) => setF({ ...f, freq: e.target.value })}>{FREQUENCIES.map((x) => <option key={x}>{x}</option>)}</select></Field>
           </div>
           <Field label="Special requirements"><input className="input" value={f.req} onChange={(e) => setF({ ...f, req: e.target.value })} placeholder="e.g. Inside oven, pet hair…" /></Field>
-          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(1)}>Back</button><button className="btn btn-primary" onClick={next}>Look up pricing →</button></div></div>}
-        {step === 3 && <div><h3 className="font-bold mb-2">Pricing lookup</h3>
-          {svc.custom ? <p className="text-sm text-slate-600 mb-3">{svc.name} is a custom project. No automatic final price — the request goes to the approval queue.</p> : <p className="text-sm mb-3">Demo sample price for {svc.name} ({f.beds} bed / {f.baths} bath): <b className="text-lg">{money(calcEstimate(f.service, f.beds, f.baths))}</b> <span className="text-xs text-amber-700 font-semibold">DEMO PRICING — not a confirmed quote.</span></p>}
+          <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(1)}>Back</button><button className="btn btn-primary" onClick={next}>Continue →</button></div></div>}
+        {step === 3 && <div><h3 className="font-bold mb-2">Pricing agreement</h3>
+          <p className="text-sm text-slate-600 mb-3">{svc.custom ? `${svc.name} is a custom project. The request goes to the approval queue, and no price is generated.` : `Routine estimate for ${svc.name}. Clear Choice reviews the details and confirms the agreed price with the customer. No price is quoted on the call.`}</p>
           <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(2)}>Back</button><button className="btn btn-primary" onClick={next}>Prepare estimate →</button></div></div>}
-        {step === 4 && <div><h3 className="font-bold mb-2">Estimate preparation</h3><p className="text-sm text-slate-600 mb-3">{svc.custom ? "Custom estimate request prepared for owner review." : `Routine estimate prepared: ${money(f.price)} (demo pricing). Ready to send to ${f.name}.`}</p>
+        {step === 4 && <div><h3 className="font-bold mb-2">Estimate preparation</h3><p className="text-sm text-slate-600 mb-3">{svc.custom ? "Custom estimate request prepared for owner review." : `Routine estimate prepared for ${f.name}. The agreed price is entered after review.`}</p>
           <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(3)}>Back</button><button className="btn btn-primary" onClick={next}>Send estimate →</button></div></div>}
         {step === 5 && <div><h3 className="font-bold mb-2">Custom quote approval</h3>
           {svc.custom ? <div className="space-y-2"><p className="text-sm text-slate-600">Owner review required. As the receptionist, mark the approval status:</p>
@@ -389,7 +385,7 @@ function HumanWorkflow({ go }: { go: (p: string) => void }) {
           <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(5)}>Back</button><button className="btn btn-primary" disabled={!f.date} onClick={next}>Confirm booking →</button></div></div>}
         {step === 7 && <div><h3 className="font-bold mb-2">Confirmation message</h3>
           <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-sm mb-3">
-            “Hi {f.name.split(" ")[0]}, this is Clear Choice Home Cleaning Services confirming your {svc.name} on {f.date} at {f.time}. {svc.custom ? "Our team will follow up with your custom estimate shortly." : `Your demo estimate is ${money(f.price)}.`} Reply here or call us at (470) 622-8884. Thank you!” <span className="text-xs text-slate-500">(Sample message — demo only.)</span>
+            “Hi {f.name.split(" ")[0]}, this is Clear Choice Home Cleaning Services confirming your {svc.name} on {f.date} at {f.time}. {svc.custom ? "Our team will follow up with your custom estimate shortly." : `Our team will confirm your pricing with you after review.`} Reply here or call us at (470) 622-8884. Thank you!” <span className="text-xs text-slate-500">(Sample message — demo only.)</span>
           </div>
           <p className="text-xs text-slate-500 mb-3">Follow-up status: reminder scheduled · review request will be generated after completion.</p>
           <div className="flex gap-2"><button className="btn btn-outline" onClick={() => setStep(6)}>Back</button><button className="btn btn-primary" onClick={finish}><CheckCircle2 size={14} /> Complete workflow</button></div></div>}

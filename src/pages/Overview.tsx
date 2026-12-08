@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid, PieChart, Pie, Cell, Legend } from "recharts";
 import { useStore } from "../store";
 import { Card, Stat, PageTitle, Badge, statusTone } from "../components";
-import { money } from "../data";
+import { money, invoicePaid } from "../data";
 
 const COLORS = ["#6d28d9", "#2563eb", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444"];
 
@@ -20,7 +20,7 @@ export default function Overview({ go }: { go: (p: string) => void }) {
     const booked = s.bookings.length;
     const completed = s.bookings.filter((b) => b.status === "Completed").length;
     const newPaying = completed; // demo: completed jobs = new paying customers
-    const revenue = completed * 185; // demo avg ticket
+    const revenue = s.invoices.reduce((a, i) => a + invoicePaid(i), 0); // recorded payments only
     const adSpend = s.lsaSpend;
     const cpl = leadsCaptured ? adSpend / leadsCaptured : 0;
     const cpBooked = booked ? adSpend / booked : 0;
@@ -42,7 +42,7 @@ export default function Overview({ go }: { go: (p: string) => void }) {
 
   const revenueChart = useMemo(() => {
     const days: Record<string, number> = {};
-    s.bookings.filter((b) => b.status === "Completed").forEach((b) => { days[b.date] = (days[b.date] || 0) + 185; });
+    s.invoices.forEach((i) => i.payments.forEach((p) => { const d = p.at.slice(0, 10); days[d] = (days[d] || 0) + p.amount; }));
     return Object.entries(days).sort().slice(-14).map(([d, n]) => ({ date: d.slice(5), revenue: n }));
   }, [s]);
 
@@ -69,7 +69,7 @@ export default function Overview({ go }: { go: (p: string) => void }) {
         <Stat label="Appointments Booked" value={String(m.booked)} />
         <Stat label="Completed Jobs" value={String(m.completed)} />
         <Stat label="New Paying Customers" value={String(m.newPaying)} />
-        <Stat label="Revenue Collected" value={money(m.revenue)} accent="text-emerald-600" sub="Demo avg ticket $185" />
+        <Stat label="Revenue Collected" value={money(m.revenue)} accent="text-emerald-600" sub={m.revenue === 0 ? "Recorded payments · none yet" : "Recorded payments"} />
         <Stat label="Ad Expenditure" value={money(m.adSpend)} sub="LSA (simulated)" />
         <Stat label="Cost / Lead" value={money(Math.round(m.cpl))} />
         <Stat label="Cost / Booked Job" value={money(Math.round(m.cpBooked))} />
