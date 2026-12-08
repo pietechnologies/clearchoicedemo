@@ -45,7 +45,7 @@ Each external integration sits behind one object in `src/services.ts`. Pages cal
 
 ## Reports
 
-Reports are computed from the store with a date-range filter. Acquisition cost is shown two ways: advertising only, and fully loaded (adds the $799/month TPT management fee, kept separate from ad spend and other third-party costs).
+Reports are computed from the store with a date-range filter. Acquisition cost is shown as advertising cost only.
 
 ## Presentation mode
 

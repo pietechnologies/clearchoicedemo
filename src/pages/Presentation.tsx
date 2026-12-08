@@ -16,7 +16,7 @@ export const PRESENTATION_STEPS = [
   { page: "invoices", title: "Invoicing & Payment", say: "Invoices for new and repeat customers. Amounts are entered once agreed, and payments are recorded against the invoice." },
   { page: "followups", title: "Follow-up Automation", say: "Missed-call, estimate and booking follow-ups run as sample workflows." },
   { page: "reports", title: "Weekly Performance Report", say: "Branded weekly report with CSV export and print-to-PDF. Sample data only." },
-  { page: "reports", title: "Cost Per Booked Customer", say: "Advertising-only and fully loaded acquisition costs, with new and repeat customers separated." },
+  { page: "reports", title: "Cost Per Booked Customer", say: "Advertising cost per lead, booked job and new paying customer, with new and repeat customers separated." },
 ];
 
 export default function Presentation({ start }: { start: (i: number) => void }) {

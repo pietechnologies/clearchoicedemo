@@ -16,7 +16,6 @@ export const BUSINESS = {
   hours: "Monday–Sunday, 9:00 AM – 6:00 PM Eastern Time",
   attributes: ["Veteran-owned", "Locally owned", "Insured", "Eco-friendly cleaning approach"],
   developedBy: "The Pie Technologies (TPT)",
-  managementFee: 799,
 };
 
 export const DEMO_NOTICE =
@@ -118,7 +117,7 @@ export interface DemoState {
   areas: string[]; lastSync: string; lsaBudget: number; lsaSpend: number;
   posts: { id: string; title: string; body: string; when: string; status: string }[];
   reviewDrafts: { id: string; review: string; draft: string; status: string }[];
-  settings: { vapiKey: string; vapiAssistant: string; mgmtFee: number; lsaMonthly: number; callMinutes: number; inquiries: number; humanHours: string; afterHours: string; followupVolume: string; reporting: string; };
+  settings: { vapiKey: string; vapiAssistant: string; lsaMonthly: number; callMinutes: number; inquiries: number; humanHours: string; afterHours: string; followupVolume: string; reporting: string; };
 }
 
 const FIRST = ["Sarah","James","Emily","Michael","Jessica","David","Ashley","Robert","Jennifer","Daniel","Lisa","Chris","Amanda","Kevin","Rachel","Brian","Nicole","Tom","Karen","Steve","Maria","John","Patricia","Carlos","Angela","Tim","Diane","Mark","Stephanie","Paul"];
@@ -263,7 +262,7 @@ export function buildSeed(): DemoState {
       { id: "rev-1", review: "“The team did a fantastic deep clean before our move-in. Very thorough!” — Demo review", draft: "Thank you so much for choosing Clear Choice! We're thrilled the move-in clean met your expectations. — Michael, Clear Choice Home Cleaning Services (Demo draft — not posted.)", status: "Draft" },
       { id: "rev-2", review: "“Reliable biweekly cleaning, always on time.” — Demo review", draft: "Thank you for being a loyal recurring customer! We appreciate your trust. — Michael (Demo draft — not posted.)", status: "Draft" },
     ],
-    settings: { vapiKey: ((import.meta as any).env?.VITE_VAPI_PUBLIC_KEY as string) || "", vapiAssistant: ((import.meta as any).env?.VITE_VAPI_ASSISTANT_ID as string) || "", mgmtFee: 799, lsaMonthly: 1500, callMinutes: 300, inquiries: 200, humanHours: "Mon–Sun 9 AM–6 PM ET", afterHours: "AI answers + next-day human follow-up", followupVolume: "Up to 100/mo", reporting: "Weekly + monthly" },
+    settings: { vapiKey: ((import.meta as any).env?.VITE_VAPI_PUBLIC_KEY as string) || "", vapiAssistant: ((import.meta as any).env?.VITE_VAPI_ASSISTANT_ID as string) || "", lsaMonthly: 1500, callMinutes: 300, inquiries: 200, humanHours: "Mon–Sun 9 AM–6 PM ET", afterHours: "AI answers + next-day human follow-up", followupVolume: "Up to 100/mo", reporting: "Weekly + monthly" },
   };
 }
 

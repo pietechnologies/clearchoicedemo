@@ -64,7 +64,7 @@ export const GUIDE: Record<string, GuideEntry> = {
   },
   reports: {
     title: "Reports & Analytics",
-    explain: "Branded sample reports prepared by TPT. Costs are shown two ways: advertising-only, and fully loaded with the $799 monthly management fee.",
+    explain: "Branded sample reports prepared by TPT. Acquisition costs are shown as advertising cost only.",
     tryThis: ["Change the date range.", "Switch to Acquisition Cost to compare the two cost views.", "Download the CSV or use Print / Save as PDF."],
   },
   calculator: {
