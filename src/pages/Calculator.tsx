@@ -4,7 +4,7 @@ import { useStore } from "../store";
 import { Card, PageTitle, Field, SimNote } from "../components";
 import EstimateBuilder, { EMPTY_ESTIMATE, addEstimateWithLead } from "../estimator";
 import { SERVICES, PRICING_NOTE, money } from "../data";
-import { exampleRateCard, defaultRateCard, MODEL_LABEL, type RateCard, type EstimateInput, type Model } from "../pricing";
+import { defaultRateCard, MODEL_LABEL, type RateCard, type EstimateInput, type Model } from "../pricing";
 
 export default function Calculator({ go }: { go: (p: string) => void }) {
   const { state, set, toast } = useStore();
@@ -16,8 +16,7 @@ export default function Calculator({ go }: { go: (p: string) => void }) {
   function createEstimate() {
     if (!customer.trim()) { toast("Enter the customer name to create the estimate.", "err"); return; }
     const out = addEstimateWithLead(set, value, rc, { name: customer, source: "Website", handling: "Human" });
-    if (!out.custom && out.priced == null) { toast("Set this service's rate on the Rate card first.", "err"); return; }
-    toast(out.custom ? "Custom project sent to the approval queue. No price was generated." : `Estimate created at ${money(out.priced ?? 0)}. Review it before the offer is sent.`);
+    toast(out.custom ? "Custom project sent to the approval queue. No price was generated." : out.priced != null ? `Estimate created. Calculated total ${money(out.priced)}; the offered price is set at review.` : "Estimate created with no price. Set the rate for this service to calculate one.");
     go("estimates");
   }
 
@@ -35,7 +34,7 @@ export default function Calculator({ go }: { go: (p: string) => void }) {
   return (
     <div className="fade-in">
       <PageTitle title="Pricing Calculator" sub="Build an estimate from room sizes or the customer's estimated square footage. The same engine drives the AI receptionist and the human workflow." />
-      <SimNote>{PRICING_NOTE} Example rates are illustrative and are not Clear Choice's agreed prices. Replace them in the Rate card below.</SimNote>
+      <SimNote>{PRICING_NOTE}</SimNote>
 
       <div className="mt-4">
         <EstimateBuilder
@@ -57,8 +56,7 @@ export default function Calculator({ go }: { go: (p: string) => void }) {
         <div className="flex flex-wrap items-center gap-2 mb-1">
           <h3 className="section-h !mb-0">Rate card</h3>
           <div className="ml-auto flex flex-wrap gap-2">
-            <button className="btn btn-outline !text-xs" onClick={() => { set((s) => ({ ...s, rateCard: exampleRateCard() })); toast("Illustrative rates loaded."); }}>Load illustrative rates</button>
-            <button className="btn btn-outline !text-xs" onClick={() => { set((s) => ({ ...s, rateCard: defaultRateCard() })); toast("Rate card cleared."); }}><RotateCcw size={12} /> Clear all rates</button>
+            <button className="btn btn-outline !text-xs" onClick={() => { set((s) => ({ ...s, rateCard: defaultRateCard() })); toast("All rates cleared."); }}><RotateCcw size={12} /> Clear all rates</button>
             <button className="btn btn-outline !text-xs" onClick={() => setShowRateCard(!showRateCard)}>{showRateCard ? "Hide" : "Edit"} rate card</button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { exampleRateCard } from "./pricing";
+import { defaultRateCard } from "./pricing";
 import type { RateCard } from "./pricing";
 
 // ── Clear Choice Home Cleaning Services — demo business data ─────────────────
@@ -45,7 +45,7 @@ export const SERVICE_AREAS = [
 ];
 
 export const PRICING_NOTE =
-  "Estimates are calculated from the Rate card. Rates in this demo are illustrative until Clear Choice sets its own. Clear Choice confirms the final price with each customer before anything is booked.";
+  "No prices are set in this demo. Clear Choice will set its rates and decide the price offered to each customer. Until then, estimates show no price.";
 export const DEMO_PRICING_NOTE = PRICING_NOTE;
 
 export const FREQUENCIES = ["One-time", "Weekly", "Biweekly", "Monthly", "Custom / TBD"];
@@ -245,8 +245,8 @@ export function buildSeed(): DemoState {
 
   return {
     leads, estimates, bookings, calls, followups, lsaLeads, invoices,
-    rateCard: exampleRateCard(),
-    rateCardVersion: 2,
+    rateCard: defaultRateCard(),
+    rateCardVersion: 3,
     syncLogs: [
       { id: "log-1", at: iso(0, 8), action: "Connection test", detail: "Mock Maidily endpoint responded in 42ms (SIMULATED).", status: "Success" },
       { id: "log-2", at: iso(0, 8), action: "Sync Customers", detail: "120 demo customers checked · 0 changes (SIMULATED).", status: "Success" },

@@ -465,7 +465,7 @@ function HumanWorkflow({ go }: { go: (p: string) => void }) {
             <p className="text-sm bg-red-50 border border-red-200 rounded-lg p-3 text-red-800">{quote.result.note}</p>
           )}
           <div className="flex gap-2 mt-4"><button className="btn btn-outline" onClick={() => setStep(2)}>Back</button>
-            <button className="btn btn-primary" disabled={!svc.custom && accepted === null} onClick={() => setStep(step + 1)}>Continue</button></div>
+            <button className="btn btn-primary" disabled={!svc.custom && quote.result.status === "priced" && accepted === null} onClick={() => setStep(step + 1)}>Continue</button></div>
         </Card>
       )}
 

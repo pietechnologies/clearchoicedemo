@@ -232,21 +232,22 @@ export function addEstimateWithLead(
   const leadId = uid("lead");
   const estId = uid("est");
   const now = new Date().toISOString();
-  const priced = !svc.custom && q.result.status === "priced" ? q.result.total : null;
+  // Calculated total for reference only. The offered price is entered by Clear Choice later.
+  const calculated = !svc.custom && q.result.status === "priced" ? q.result.total : null;
   const addonText = rc.addons.filter((a) => (value.addons[a.id] ?? 0) > 0).map((a) => `${a.name} × ${value.addons[a.id]}`).join(", ");
   const roomText = value.rooms.map((r) => `${r.qty} × ${r.name} ${r.length}×${r.width}${r.assumed ? " (assumed)" : ""}`).join("; ");
   const breakdown = q.result.lines.map((l) => `${l.label}: ${money(l.amount)}`).join("; ");
   const note = svc.custom
     ? "Custom project. No automatic price. Sent to the owner approval queue."
-    : `Estimated price ${priced != null ? money(priced) : "not set"}. Rooms: ${roomText || "none"}. Customer estimate: ${value.statedSqft || "not given"} sq ft. Breakdown: ${breakdown || "n/a"}`;
+    : `Calculated total ${calculated != null ? money(calculated) : "not set (no rate)"}. Rooms: ${roomText || "none"}. Customer estimate: ${value.statedSqft || "not given"} sq ft. Breakdown: ${breakdown || "n/a"}`;
   set((s: any) => ({
     ...s,
     leads: [{ id: leadId, name: cust.name, phone: cust.phone || "(470) 555-0000", email: cust.email || "", city: value.city, service: svc.name, source: cust.source || "Website", status: "Estimate Sent", handling: cust.handling || "Human", notes: "Created with estimate.", createdAt: now, history: [{ at: now, text: "Lead created with estimate." }] }, ...s.leads],
     estimates: [{
       id: estId, leadId, customer: cust.name, service: svc.name, sqft: q.sqft, beds: value.beds, baths: value.baths, frequency: value.frequency,
-      requirements: addonText, offeredPrice: priced, offerStatus: "Not offered", status: "Pending Review", kind: svc.custom ? "Custom" : "Routine",
+      requirements: addonText, offeredPrice: null, offerStatus: "Not offered", status: "Pending Review", kind: svc.custom ? "Custom" : "Routine",
       createdAt: now, notes: note,
     }, ...s.estimates],
   }));
-  return { leadId, estId, priced, custom: svc.custom, q, svc };
+  return { leadId, estId, priced: calculated, custom: svc.custom, q, svc };
 }

@@ -1,6 +1,6 @@
 // ── Pricing engine ───────────────────────────────────────────────────────────
 // Pure functions only. Every rate is entered by Clear Choice on the Rate card.
-// No Clear Choice prices are built into the app. EXAMPLE_RATES is illustrative only.
+// No prices are built into the app. Every rate is entered by Clear Choice on the Rate card.
 import { SERVICES, money } from "./data";
 
 export type Model = "sqft" | "room" | "hour" | "flat" | "bedbath" | "custom";
@@ -75,26 +75,6 @@ export function defaultRateCard(): RateCard {
     addons: ADDON_DEFAULTS.map((a) => ({ ...a })),
     frequencyAdj: { "One-time": 0, Weekly: 0, Biweekly: 0, Monthly: 0, "Custom / TBD": 0 },
   };
-}
-
-// Illustrative numbers for demonstrating the calculator. These are NOT Clear Choice prices.
-export const EXAMPLE_RATES: Partial<Record<string, Partial<ServiceRate>>> = {
-  deep: { model: "sqft", rate: 4, minimum: 150 },        // the $4/sq ft example from the brief
-  standard: { model: "sqft", rate: 0.2, minimum: 120 },
-  house: { model: "sqft", rate: 0.18, minimum: 120 },
-  apartment: { model: "bedbath", rate: 40, rate2: 25, minimum: 100 },
-  movein: { model: "sqft", rate: 4.5, minimum: 200 },
-  moveout: { model: "sqft", rate: 4.5, minimum: 200 },
-  recurring: { model: "sqft", rate: 0.16, minimum: 110 },
-  onetime: { model: "sqft", rate: 0.2, minimum: 120 },
-};
-
-export function exampleRateCard(): RateCard {
-  const rc = defaultRateCard();
-  Object.entries(EXAMPLE_RATES).forEach(([id, r]) => { rc.services[id] = { ...rc.services[id], ...r } as ServiceRate; });
-  rc.addons = rc.addons.map((a, i) => ({ ...a, price: [25, 20, 5, 30, 15, 6][i] }));
-  rc.frequencyAdj = { "One-time": 0, Weekly: -10, Biweekly: -5, Monthly: -2, "Custom / TBD": 0 };
-  return rc;
 }
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
