@@ -6,7 +6,7 @@ export default function Welcome({ go, startPresentation }: { go: (p: string) => 
     <div className="fade-in min-h-[80vh] flex flex-col items-center justify-center text-center py-10">
       <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-widest text-violet-700 bg-violet-100 px-3 py-1 rounded-full mb-5"><ShieldCheck size={12} /> DEMO MODE</div>
       <div className="text-xs font-bold tracking-[0.25em] text-slate-500 uppercase">Clear Choice</div>
-      <h1 className="text-3xl md:text-5xl font-extrabold text-navy-900 mt-1 leading-tight">CLEAR CHOICE HOME CLEANING SERVICES</h1>
+      <h1 className="text-3xl md:text-5xl font-extrabold grad-text mt-1 leading-tight">CLEAR CHOICE HOME CLEANING SERVICES</h1>
       <p className="text-lg md:text-xl text-slate-600 mt-3 font-semibold">Business Operations &amp; Growth Demonstration</p>
       <p className="text-sm text-slate-500 mt-2">Powered by The Pie Technologies (TPT) · {BUSINESS.address}</p>
 

@@ -43,7 +43,7 @@ export default function Presentation({ start }: { start: (i: number) => void }) 
 export function PresenterBar({ index, onPrev, onNext, onExit }: { index: number; onPrev: () => void; onNext: () => void; onExit: () => void }) {
   const s = PRESENTATION_STEPS[index];
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 bg-navy-900 text-white border-t border-violet-500 shadow-2xl">
+    <div className="fixed bottom-0 inset-x-0 z-40 sidebar-bg text-white border-t border-fuchsia-400 shadow-2xl">
       <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
         <span className="text-[11px] font-bold tracking-widest text-violet-300">PRESENTATION {index + 1}/{PRESENTATION_STEPS.length}</span>
         <div className="flex-1 min-w-[220px]"><div className="font-bold text-sm">{s.title}</div><div className="text-xs text-slate-300">{s.say}</div></div>

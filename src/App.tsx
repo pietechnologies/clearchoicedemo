@@ -104,20 +104,20 @@ export default function App() {
 
   const sidebar = (
     <nav className="flex flex-col h-full">
-      <button onClick={() => go("welcome")} className="text-left px-4 py-4 border-b border-slate-200">
-        <div className="text-[10px] font-bold tracking-widest text-violet-600">CLEAR CHOICE</div>
-        <div className="font-extrabold text-navy-900 leading-tight text-sm">Home Cleaning Services</div>
-        <div className="text-[10px] text-slate-500 mt-0.5">Powered by TPT</div>
+      <button onClick={() => go("welcome")} className="text-left px-4 py-4 border-b border-white/10">
+        <div className="text-[10px] font-bold tracking-widest text-fuchsia-300">CLEAR CHOICE</div>
+        <div className="font-extrabold text-white leading-tight text-sm">Home Cleaning Services</div>
+        <div className="text-[10px] text-violet-200 mt-0.5">Powered by TPT</div>
       </button>
       <div className="flex-1 overflow-y-auto py-2">
         {NAV.map((n) => (
           <button key={n.id} onClick={() => { if (n.id === "presentation") { go("presentation"); } else go(n.id); }}
-            className={`w-full flex items-center gap-3 px-4 py-2 text-sm text-left transition border-l-4 ${page === n.id ? "bg-violet-50 border-violet-600 text-violet-800 font-semibold" : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-navy-900"}`}>
-            <n.icon size={16} className="shrink-0" /> <span>{n.label}</span>
+            className={`w-full flex items-center gap-3 px-4 py-2 text-sm text-left transition border-l-4 ${page === n.id ? "bg-gradient-to-r from-violet-500/40 to-transparent border-fuchsia-400 text-white font-semibold" : "border-transparent text-violet-100/80 hover:bg-white/10 hover:text-white"}`}>
+            <n.icon size={16} className={`shrink-0 ${page === n.id ? "text-fuchsia-300" : "text-violet-300"}`} /> <span>{n.label}</span>
           </button>
         ))}
       </div>
-      <div className="p-3 border-t border-slate-200 text-[11px] text-slate-500 space-y-2">
+      <div className="p-3 border-t border-white/10 text-[11px] text-violet-200 space-y-2">
         <button className="btn btn-outline w-full !text-xs" onClick={() => go("welcome")}><Home size={13} /> Welcome screen</button>
         <button className="btn btn-outline w-full !text-xs" onClick={() => { reset(); }}><RotateCcw size={13} /> Reset demo data</button>
         <div>Developed by {BUSINESS.developedBy}</div>
@@ -126,11 +126,11 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-navy-900">
-      <div className="hidden lg:block fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 z-30">{sidebar}</div>
+    <div className="min-h-screen text-navy-900">
+      <div className="hidden lg:block fixed inset-y-0 left-0 w-64 sidebar-bg text-white z-30 shadow-xl">{sidebar}</div>
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 bg-black/40" onClick={() => setMobileOpen(false)}>
-          <div className="w-72 h-full bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-72 h-full sidebar-bg text-white shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-end p-2"><button onClick={() => setMobileOpen(false)}><X size={20} /></button></div>
             {sidebar}
           </div>
@@ -138,12 +138,12 @@ export default function App() {
       )}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200">
+        <header className="sticky top-0 z-20 header-bg backdrop-blur border-b border-violet-200 shadow-sm">
           <div className="px-4 md:px-6 py-2.5 flex items-center gap-3">
             <button className="lg:hidden btn btn-outline !p-2" onClick={() => setMobileOpen(true)}><Menu size={16} /></button>
-            <div className="text-xs md:text-sm font-semibold text-slate-600 truncate">{navItem ? navItem.label : "Welcome"}</div>
-            <span className="ml-auto text-[11px] font-bold px-2 py-1 rounded bg-amber-100 text-amber-800 border border-amber-300">DEMO MODE</span>
-            <span className="hidden md:inline text-[11px] text-slate-500">{BUSINESS.phone}</span>
+            <div className="text-xs md:text-sm font-bold grad-text truncate">{navItem ? navItem.label : "Welcome"}</div>
+            <span className="ml-auto text-[11px] font-bold px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-300 to-orange-400 text-amber-950 shadow">DEMO MODE</span>
+            <span className="hidden md:inline text-[11px] font-semibold text-violet-700">{BUSINESS.phone}</span>
           </div>
           <DemoBanner />
         </header>

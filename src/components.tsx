@@ -17,11 +17,20 @@ export function PageTitle({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
+const STAT_GRADIENTS = [
+  "from-violet-500 to-fuchsia-500", "from-blue-500 to-cyan-400", "from-emerald-500 to-teal-400",
+  "from-amber-400 to-orange-500", "from-pink-500 to-rose-400", "from-indigo-500 to-violet-500",
+];
+const STAT_TEXT = ["text-violet-700", "text-blue-700", "text-emerald-700", "text-amber-700", "text-pink-700", "text-indigo-700"];
+
 export function Stat({ label, value, sub, accent }: { label: string; value: string; sub?: string; accent?: string }) {
+  let h = 0; for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const i = h % STAT_GRADIENTS.length;
   return (
-    <div className="card p-4">
+    <div className="card p-4 overflow-hidden relative">
+      <div className={`stat-bar bg-gradient-to-r ${STAT_GRADIENTS[i]}`} />
       <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={`text-2xl font-extrabold mt-1 ${accent || ""}`}>{value}</div>
+      <div className={`text-2xl font-extrabold mt-1 ${accent || STAT_TEXT[i]}`}>{value}</div>
       {sub && <div className="text-xs text-slate-500 mt-1">{sub}</div>}
     </div>
   );
@@ -49,7 +58,7 @@ export function Empty({ text }: { text: string }) {
 
 export function DemoBanner() {
   return (
-    <div className="bg-navy-900 text-white px-4 py-2 flex flex-wrap items-center gap-3 text-xs">
+    <div className="sidebar-bg text-white px-4 py-2 flex flex-wrap items-center gap-3 text-xs">
       <span className="badge badge-amber">DEMO MODE</span>
       <span className="flex-1 min-w-[220px]">{DEMO_NOTICE}</span>
       <span className="hidden md:inline text-slate-300">Clear Choice Home Cleaning Services · Powered by The Pie Technologies (TPT)</span>
@@ -86,7 +95,7 @@ export function Toasts() {
   return (
     <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 no-print">
       {toasts.map((t) => (
-        <div key={t.id} className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm shadow-lg max-w-sm fade-in ${t.kind === "err" ? "bg-red-600 text-white" : t.kind === "info" ? "bg-navy-900 text-white" : "bg-emerald-600 text-white"}`}>
+        <div key={t.id} className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm shadow-lg max-w-sm fade-in ${t.kind === "err" ? "bg-red-600 text-white" : t.kind === "info" ? "sidebar-bg text-white" : "bg-emerald-600 text-white"}`}>
           {t.kind === "err" ? <AlertTriangle size={16} className="mt-0.5" /> : t.kind === "info" ? <Info size={16} className="mt-0.5" /> : <CheckCircle2 size={16} className="mt-0.5" />}
           <span>{t.msg}</span>
         </div>
