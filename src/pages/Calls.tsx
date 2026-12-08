@@ -79,7 +79,7 @@ export default function Calls() {
               </button>
               {playing === sel.id && <div className="mt-2 text-xs bg-violet-50 border border-violet-200 rounded-lg p-2 flex items-center gap-2"><Play size={12} /> Playing labelled sample audio… (demo only — not a real call recording)</div>}
             </div>
-            <SimNote>Live AI call history appears here automatically when Vapi events are available. Sample records above are demonstration data.</SimNote>
+            <SimNote>Live AI call history appears here automatically when live call events are available. Sample records above are demonstration data.</SimNote>
           </div>
         )}
       </Modal>

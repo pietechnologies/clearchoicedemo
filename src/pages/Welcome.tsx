@@ -19,7 +19,7 @@ export default function Welcome({ go, startPresentation }: { go: (p: string) => 
         <button onClick={() => go("receptionist")} className="card p-6 text-left hover:border-violet-400 hover:-translate-y-0.5 transition group">
           <Mic className="text-violet-600 mb-3" size={28} />
           <div className="font-bold text-lg">Experience the Live AI Receptionist</div>
-          <p className="text-sm text-slate-500 mt-1">Talk to the Clear Choice AI assistant (live when Vapi is configured, otherwise simulated).</p>
+          <p className="text-sm text-slate-500 mt-1">Talk to the Clear Choice AI assistant (live when configured, otherwise simulated).</p>
         </button>
       </div>
       <button onClick={startPresentation} className="btn btn-primary mt-6"><PlayCircle size={16} /> Start guided presentation</button>
