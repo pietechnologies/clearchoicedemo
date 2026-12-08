@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { LayoutDashboard, Mic, PhoneCall, Users, FileText, CalendarDays, Plug, Megaphone, MapPin, Globe, BellRing, BarChart3, Scale, Settings, FileSignature, MonitorPlay, Menu, X, Home, RotateCcw } from "lucide-react";
 import { useStore } from "./store";
-import { DemoBanner, Toasts } from "./components";
+import { DemoBanner, Toasts, GuideCaption } from "./components";
+import { GUIDE } from "./guide";
 import { BUSINESS } from "./data";
 import Overview from "./pages/Overview";
 import Receptionist from "./pages/Receptionist";
@@ -52,6 +53,9 @@ export default function App() {
   const [page, setPage] = useState<string>(initialPage);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [presenting, setPresenting] = useState<number | null>(null);
+  const [guideOn, setGuideOn] = useState<boolean>(() => localStorage.getItem("clearchoice-guide") !== "off");
+  const setGuide = (on: boolean) => { setGuideOn(on); localStorage.setItem("clearchoice-guide", on ? "on" : "off"); };
+  const guide = GUIDE[page];
 
   useEffect(() => {
     const onHash = () => { const h = window.location.hash.replace("#", ""); if (PAGE_IDS.includes(h)) setPage(h); };
@@ -147,6 +151,15 @@ export default function App() {
           </div>
           <DemoBanner />
         </header>
+
+        <div className="px-4 md:px-6 max-w-7xl mx-auto pt-4">
+          {guideOn && guide && presenting === null && (
+            <GuideCaption title={guide.title} explain={guide.explain} tryThis={guide.tryThis} onHide={() => setGuide(false)} />
+          )}
+          {!guideOn && presenting === null && (
+            <div className="flex justify-end mb-2"><button className="btn btn-outline !text-xs !py-1" onClick={() => setGuide(true)}>💡 Show guide</button></div>
+          )}
+        </div>
 
         <main className={`p-4 md:p-6 max-w-7xl mx-auto ${presenting !== null ? "pb-40" : "pb-10"}`}>
           {pageNode}
