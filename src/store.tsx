@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import { DemoState, buildSeed } from "./data";
-import { defaultRateCard } from "./pricing";
+import { exampleRateCard } from "./pricing";
 
 const KEY = "clearchoice-demo-v2";
 
@@ -17,7 +17,8 @@ const Ctx = createContext<StoreCtx | null>(null);
 function load(): DemoState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const p = JSON.parse(raw); if (p && p.leads) return { ...buildSeed(), ...p, rateCard: p.rateCard ?? defaultRateCard() }; }
+    if (raw) { const p = JSON.parse(raw); // Saved browsers from earlier builds hold a blank rate card (version < 2). Migrate them to the illustrative card.
+      if (p && p.leads) return { ...buildSeed(), ...p, rateCard: !p.rateCardVersion || p.rateCardVersion < 2 ? exampleRateCard() : (p.rateCard ?? exampleRateCard()), rateCardVersion: 2 }; }
   } catch { /* ignore */ }
   return buildSeed();
 }

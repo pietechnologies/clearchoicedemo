@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Mic, PhoneCall, Users, FileText, CalendarDays, Plug, Megaphone, MapPin, Globe, BellRing, BarChart3, Scale, Settings, FileSignature, MonitorPlay, Menu, X, Home, RotateCcw, Receipt, Calculator as CalcIcon } from "lucide-react";
+import { LayoutDashboard, Mic, PhoneCall, Users, FileText, CalendarDays, Plug, Megaphone, MapPin, Globe, BellRing, BarChart3, Scale, Settings, MonitorPlay, Menu, X, Home, RotateCcw, Receipt, Calculator as CalcIcon } from "lucide-react";
 import { useStore } from "./store";
 import { DemoBanner, Toasts, GuideCaption } from "./components";
 import { GUIDE } from "./guide";
@@ -20,7 +20,6 @@ import FollowUps from "./pages/FollowUps";
 import Reports from "./pages/Reports";
 import Compare from "./pages/Compare";
 import SettingsPage from "./pages/Settings";
-import Agreement from "./pages/Agreement";
 import Presentation, { PRESENTATION_STEPS, PresenterBar } from "./pages/Presentation";
 import Welcome from "./pages/Welcome";
 
@@ -41,7 +40,6 @@ const NAV = [
   { id: "reports", label: "Reports & Analytics", icon: BarChart3 },
   { id: "compare", label: "Human vs AI Comparison", icon: Scale },
   { id: "settings", label: "Settings & Integrations", icon: Settings },
-  { id: "agreement", label: "Proposed Service Agreement", icon: FileSignature },
   { id: "presentation", label: "Presentation Mode", icon: MonitorPlay },
 ];
 
@@ -109,7 +107,6 @@ export default function App() {
       : page === "reports" ? <Reports />
       : page === "compare" ? <Compare />
       : page === "settings" ? <SettingsPage />
-      : page === "agreement" ? <Agreement />
       : null;
 
   const sidebar = (

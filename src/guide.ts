@@ -87,11 +87,6 @@ export const GUIDE: Record<string, GuideEntry> = {
     explain: "Shows which integrations are LIVE, SIMULATED or NOT CONNECTED, and lets you manage service areas and demo data. Only public keys are ever entered here.",
     tryThis: ["Toggle a service area on or off.", "Use Reset Demo Data to restore the sample dataset."],
   },
-  agreement: {
-    title: "Proposed Service Agreement",
-    explain: "The proposed $799/month TPT management fee, kept separate from ad spend, Maidily subscription and third-party costs. This is a proposal, not a signed contract.",
-    tryThis: ["Review the cost breakdown table.", "Adjust service limits and save them."],
-  },
   presentation: {
     title: "Guided Presentation",
     explain: "Walks through the full customer journey in 15 steps, from first inquiry to reporting. You can exit at any time and explore freely.",

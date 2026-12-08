@@ -4,10 +4,10 @@ import { Card, PageTitle } from "../components";
 export const PRESENTATION_STEPS = [
   { page: "overview", title: "Business Overview", say: "This is Clear Choice's operations dashboard — every KPI is connected to the sample dataset." },
   { page: "receptionist", title: "AI Receptionist Live Call", say: "Here the AI assistant answers, identifies itself as AI, and captures the caller's details. Start a simulated or live call." },
-  { page: "receptionist", title: "Human Receptionist Workflow", say: "Mode B walks a staff member through inquiry, pricing agreement, estimate, approval and scheduling." },
+  { page: "receptionist", title: "Human Receptionist Workflow", say: "Mode B walks a staff member through inquiry, property size, estimate, approval and scheduling." },
   { page: "calls", title: "Missed Call Recovery", say: "Missed calls are recorded, a lead is created and a follow-up task is scheduled automatically." },
   { page: "leads", title: "Customer Lead Capture", say: "Leads from LSA, GBP, website, phone and referrals land in one pipeline with history and notes." },
-  { page: "estimates", title: "Estimate Generation", say: "Estimates are created first. The agreed price is entered after review, then offered to the customer. The AI never states a price." },
+  { page: "estimates", title: "Estimate Generation", say: "Property size drives an estimated price from the rate card. Clear Choice confirms the final price before it is offered." },
   { page: "estimates", title: "Custom Quote Approval", say: "Commercial and post-construction projects go to the owner's approval queue before any quote is sent." },
   { page: "bookings", title: "Maidily Booking Simulation", say: "Bookings are demo-only. Maidily is a simulated integration — nothing is created in the client's real account." },
   { page: "lsa", title: "Google LSA Lead Management", say: "Sample LSA leads are contacted, booked or flagged. Budget increases need written client approval." },
@@ -17,7 +17,6 @@ export const PRESENTATION_STEPS = [
   { page: "followups", title: "Follow-up Automation", say: "Missed-call, estimate and booking follow-ups run as sample workflows." },
   { page: "reports", title: "Weekly Performance Report", say: "Branded weekly report with CSV export and print-to-PDF. Sample data only." },
   { page: "reports", title: "Cost Per Booked Customer", say: "Advertising-only and fully loaded acquisition costs, with new and repeat customers separated." },
-  { page: "agreement", title: "Proposed $799 Monthly Service", say: "TPT management fee of $799/month, separated from ad spend, Maidily and third-party costs." },
 ];
 
 export default function Presentation({ start }: { start: (i: number) => void }) {
